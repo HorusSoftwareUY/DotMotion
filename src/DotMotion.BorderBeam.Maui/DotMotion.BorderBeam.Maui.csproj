@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../DotMotion.Build.props" />
+  <PropertyGroup><PackageId>HorusStudio.DotMotion.BorderBeam.Maui</PackageId><RootNamespace>DotMotion</RootNamespace><Description>Add an animated gradient border and optional inner and outer glow to existing .NET MAUI controls on iOS and Android. Install with one DotMotion rendering connector.</Description></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../DotMotion.Maui.Core/DotMotion.Maui.Core.csproj" /></ItemGroup>
+</Project>

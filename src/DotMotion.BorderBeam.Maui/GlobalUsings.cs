@@ -1,0 +1,9 @@
+global using Microsoft.Maui;
+global using Microsoft.Maui.Controls;
+global using Microsoft.Maui.Devices;
+global using Microsoft.Maui.Dispatching;
+global using Microsoft.Maui.Hosting;
+global using Microsoft.Maui.Graphics;
+global using SkiaSharp;
+global using DotMotion.Rendering;
+global using Microsoft.Extensions.DependencyInjection;

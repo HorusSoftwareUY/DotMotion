@@ -1,0 +1,42 @@
+name: Verify BorderBeam NuGets
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Set up mobile workloads
+        run: |
+          xcodebuild -version
+          java -version
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          dotnet workload install maui
+      - name: Run checks
+        run: |
+          for project in DotMotionChecks DrawnUIHandlerChecks OverlayLayoutChecks PainterChecks; do
+            dotnet run --project "tests/$project" --configuration Release
+          done
+      - name: Pack MAUI and Uno
+        run: |
+          python3 tools/build_dotmotion_private.py --package-only
+          dotnet pack src/DotMotion.BorderBeam.Uno -c Release -o artifacts/packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: borderbeam-preview-nugets
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error

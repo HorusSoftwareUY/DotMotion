@@ -1,0 +1,81 @@
+# DotMotion BorderBeam
+
+Add an animated gradient around an existing control in .NET MAUI or Uno Platform. Use it on a card, button, text field, or other supported control while keeping the app’s layout and interactions.
+
+By Horus Studio.
+
+| App | BorderBeam package | Rendering |
+| --- | --- | --- |
+| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `0.1.0-preview.19` | Choose the SkiaSharp or DrawnUI connector. |
+| Uno Platform for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `0.1.0-preview.7` | Uses the Uno Skia renderer. |
+
+[Quickstart](QUICKSTART.md) · [Private preview validation](docs/validation.md)
+
+## First effect
+
+Use the namespace for your framework on the existing XAML page.
+
+```xml
+<!-- .NET MAUI -->
+xmlns:dotmotion="clr-namespace:DotMotion.Effects;assembly=DotMotion.BorderBeam.Maui"
+
+<!-- Uno Platform -->
+xmlns:dotmotion="using:DotMotion.Effects"
+```
+
+Apply the same attached property on either platform.
+
+```xml
+<Border dotmotion:BorderBeam.IsEnabled="True">
+    <!-- Keep the existing content here. -->
+</Border>
+```
+
+Bind `IsActive` to control when the light appears. Use `IsAnimating` to pause motion and keep the light visible. BorderBeam respects the system’s reduced-motion setting.
+
+## Customize the effect
+
+| Integration | Attached properties |
+| --- | ---: |
+| .NET MAUI with SkiaSharp | 24 |
+| .NET MAUI with DrawnUI | 24 |
+| Uno Platform with Skia | 23 |
+
+All three integrations share 22 attached property names for appearance, motion, and interaction feedback. Use the same settings for presets and custom colors, the line and both glows, rotation speed, breathing, and focus or press feedback. See [shared XAML settings and color examples](QUICKSTART.md#customize-borderbeam-on-maui-and-uno).
+
+MAUI adds `RemoveNativeBorder` and `InputHorizontalPadding` for supported fields. In Uno, configure the control’s border and padding in its XAML style and use `IsEditing` when your app manages the editing state.
+
+## .NET MAUI
+
+Install BorderBeam and one connector at the same DotMotion version.
+
+- **SkiaSharp** renders the effect over existing MAUI controls with the direct connector.
+- **DrawnUI** renders the effect over existing MAUI controls or directly on supported DrawnUI controls in a standard DrawnUI Canvas.
+
+Core is restored as a dependency. The direct SkiaSharp connector installs without DrawnUI. See the [MAUI Quickstart](QUICKSTART.md#net-maui).
+
+The `DotMotion.BorderBeam` wrapper is also available for MAUI layouts that need it.
+
+- **MAUI controls:** cards and compatible groups, buttons and image buttons, images, rectangular shapes, text inputs, search fields and pickers, and supported scrolling viewports. Place text in a decorated `Border`.
+- **DrawnUI controls:** rectangular `SkiaShape` cards, `SkiaButton` including buttons with image content, `SkiaEditor`, `SkiaImage`, `SkiaLayout`, `ContentLayout`, `SkiaGrid`, `SkiaStack`, `SkiaRow`, `SkiaWrap`, `SkiaLayer`, `SkiaScroll`, `SkiaCarousel`, and `SkiaWheelPicker`.
+
+## Uno Platform
+
+Install the Uno package in a .NET 10 app with Uno’s Skia renderer. Apply the effect to a control with a `Grid` ancestor in the same scrolling region. In a virtualized list, place the host `Grid` inside the item template. See the [Uno Quickstart](QUICKSTART.md#uno-platform).
+
+- **Controls covered in the gallery:** `Border`, `ContentControl`, `Grid`, `StackPanel`, `VariableSizedWrapGrid`, `Canvas`, `Button`, `TextBox`, `ComboBox`, `AutoSuggestBox`, date and time pickers, `Image`, `Rectangle`, and supported scroll, list, and carousel viewports.
+- **Compositions:** place text in a decorated `Border`, or place an image inside a decorated `Button`. Bind `IsEditing` when the app manages the open state of an editor or picker.
+
+## Compatibility
+
+This release covers iOS and Android. The effect follows rectangular bounds with uniform corners. Leave room around the control for an outer glow. Small controls such as switches, sliders, and progress indicators can sit inside a decorated group.
+
+See the [private preview validation](docs/validation.md) for the device results.
+
+## Optional MAUI skill
+
+The [DotMotion BorderBeam MAUI skill](skills/dotmotion-borderbeam-maui/SKILL.md) helps Codex choose and register a connector and apply the effect to existing controls. Copy the entire `dotmotion-borderbeam-maui` folder into your project’s `.agents/skills/` directory, then open a new Codex session.
+
+## License
+
+DotMotion BorderBeam is licensed under the [MIT License](LICENSE).

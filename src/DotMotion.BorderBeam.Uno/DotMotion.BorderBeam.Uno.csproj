@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageId>HorusStudio.DotMotion.BorderBeam.Uno</PackageId>
+    <Version>0.1.0-preview.7</Version>
+    <Authors>Horus Studio</Authors>
+    <Description>Add an animated gradient border and optional glow to Uno Platform controls on iOS and Android with the Skia renderer.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <DotMotionSharedSource Condition="'$(DotMotionSharedSource)' == ''">../DotMotion.BorderBeam.Maui</DotMotionSharedSource>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Uno.WinUI" Version="6.7.359" />
+    <PackageReference Include="Uno.WinUI.Graphics2DSK" Version="6.7.359" />
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <!-- Compile against the same Skia UI types as the consuming app. -->
+    <PackageReference Include="Uno.WinUI.Runtime.Skia.Android" Version="6.7.359"
+                      IncludeAssets="build" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0-android'" />
+    <PackageReference Include="Uno.WinUI.Runtime.Skia.AppleUIKit" Version="6.7.359"
+                      IncludeAssets="build" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0-ios'" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(DotMotionSharedSource)/Rendering/ContinuousLightRenderer.cs" Link="Drawing/ContinuousLightRenderer.cs" />
+    <Compile Include="$(DotMotionSharedSource)/Internal/LightAppearance.cs" Link="Drawing/LightAppearance.cs" />
+    <Compile Include="$(DotMotionSharedSource)/Internal/LightStyle.cs" Link="Drawing/LightStyle.cs" />
+    <Compile Include="$(DotMotionSharedSource)/Internal/LightTimeline.cs" Link="Drawing/LightTimeline.cs" />
+    <Compile Include="$(DotMotionSharedSource)/Internal/MotionPreferences.cs" Link="Internal/MotionPreferences.cs" />
+    <Compile Include="$(DotMotionSharedSource)/Internal/InputFocusAppearance.cs" Link="Drawing/InputFocusAppearance.cs" />
+    <Compile Include="$(DotMotionSharedSource)/Palettes.cs" Link="Drawing/Palettes.cs" />
+  </ItemGroup>
+</Project>

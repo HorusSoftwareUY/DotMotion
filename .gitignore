@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+*.user
+.DS_Store
+*.nupkg
+
+artifacts/
+*.snupkg
+*.ipa
+*.apk
+*.aab
+*.p12
+*.mobileprovision
