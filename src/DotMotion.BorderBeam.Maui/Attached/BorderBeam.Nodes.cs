@@ -38,7 +38,7 @@ public static partial class BorderBeam
         readonly SKPaint _fade = new();
         ContinuousLightRenderer? _renderer;
         INotifyCollectionChanged? _colors;
-        State _state = new(new LightAppearance(), true, true, false, false, false, 12);
+        State _state = new(new LightAppearance(), true, true, false, false, false, LightDefaults.Duration);
         long _lastTick;
         bool _active = true, _disposed;
         internal static int Created, Disposed;
@@ -73,7 +73,7 @@ public static partial class BorderBeam
             var style = new LightAppearance
             {
                 Radius = GetCornerRadius(_target) >= 0 ? GetCornerRadius(_target) : _host.CornerRadius ?? 16,
-                LineEnabled = GetLineEnabled(_target), LineWidth = GetLineWidth(_target), LengthRatio = GetLengthRatio(_target),
+                LineEnabled = GetLineEnabled(_target), LineWidth = GetLineWidth(_target), LineOpacity = GetLineOpacity(_target), LengthRatio = GetLengthRatio(_target),
                 InnerGlowEnabled = GetInnerGlowEnabled(_target), InnerGlowSize = GetInnerGlowSize(_target),
                 InnerGlowOpacity = pressed ? Math.Max(.8, GetInnerGlowOpacity(_target)) : GetInnerGlowOpacity(_target),
                 OuterGlowEnabled = GetOuterGlowEnabled(_target), OuterGlowSize = GetOuterGlowSize(_target), OuterGlowOpacity = GetOuterGlowOpacity(_target),

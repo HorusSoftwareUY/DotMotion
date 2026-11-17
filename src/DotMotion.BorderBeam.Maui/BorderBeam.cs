@@ -75,24 +75,26 @@ public sealed partial class BorderBeam : ContentView
     public static readonly BindableProperty CornerRadiusProperty = Number(nameof(CornerRadius), -1, -1, 512);
     /// <summary>Propiedad enlazable: Grosor en dp, entre 0 y 24. Valor inicial 1.</summary>
     public static readonly BindableProperty LineWidthProperty = Number(nameof(LineWidth), LightDefaults.LineWidth, 0, 24);
-    /// <summary>Propiedad enlazable: Fracción iluminada del perímetro, entre 0 y 1. Valor inicial 0.5; 1 ilumina todo el contorno sin extremos.</summary>
+    /// <summary>Propiedad enlazable: Opacidad de la línea en reposo, entre 0 y 1. Valor inicial 0.55.</summary>
+    public static readonly BindableProperty LineOpacityProperty = Number(nameof(LineOpacity), LightDefaults.LineOpacity, 0, 1);
+    /// <summary>Propiedad enlazable: Fracción iluminada del perímetro, entre 0 y 1. Valor inicial 0.47; 1 ilumina todo el contorno sin extremos.</summary>
     public static readonly BindableProperty LengthRatioProperty = Number(nameof(LengthRatio), LightDefaults.LengthRatio, 0, 1);
-    /// <summary>Propiedad enlazable: Segundos por vuelta, entre 0.1 y 120. Valor inicial 12.</summary>
+    /// <summary>Propiedad enlazable: Segundos por vuelta, entre 0.1 y 120. Valor inicial 2.6.</summary>
     public static readonly BindableProperty DurationProperty = Number(nameof(Duration), LightDefaults.Duration, .1, 120);
-    /// <summary>Propiedad enlazable: Profundidad interior base en dp, entre 0 y 512. Valor inicial 44.</summary>
+    /// <summary>Propiedad enlazable: Profundidad interior base en dp, entre 0 y 512. Valor inicial 16.</summary>
     public static readonly BindableProperty InnerGlowSizeProperty = Number(nameof(InnerGlowSize), LightDefaults.InnerGlowSize, 0, 512);
-    /// <summary>Propiedad enlazable: Intensidad interior máxima, entre 0 y 1. Valor inicial 0.22.</summary>
+    /// <summary>Propiedad enlazable: Intensidad interior máxima, entre 0 y 1. Valor inicial 0.55.</summary>
     public static readonly BindableProperty InnerGlowOpacityProperty = Number(nameof(InnerGlowOpacity), LightDefaults.InnerGlowOpacity, 0, 1);
-    /// <summary>Propiedad enlazable: Tamaño exterior en dp, entre 0 y 128. Valor inicial 7.</summary>
+    /// <summary>Propiedad enlazable: Tamaño exterior en dp, entre 0 y 128. Valor inicial 4.</summary>
     public static readonly BindableProperty OuterGlowSizeProperty = Number(nameof(OuterGlowSize), LightDefaults.OuterGlowSize, 0, 128);
-    /// <summary>Propiedad enlazable: Intensidad exterior máxima, entre 0 y 1. Valor inicial 0.32.</summary>
+    /// <summary>Propiedad enlazable: Intensidad exterior máxima, entre 0 y 1. Valor inicial 0.16.</summary>
     public static readonly BindableProperty OuterGlowOpacityProperty = Number(nameof(OuterGlowOpacity), LightDefaults.OuterGlowOpacity, 0, 1);
-    /// <summary>Propiedad enlazable: Amplitud de respiración entre 0 y 1. Cero la desactiva; valor inicial 0.55.</summary>
+    /// <summary>Propiedad enlazable: Amplitud de respiración entre 0 y 1. Cero la desactiva y es el valor inicial.</summary>
     public static readonly BindableProperty PulseAmountProperty = Number(nameof(PulseAmount), LightDefaults.PulseAmount, 0, 1);
     /// <summary>Propiedad enlazable: Segundos por respiración, entre 0.1 y 120. Valor inicial 4.8.</summary>
     public static readonly BindableProperty PulseDurationProperty = Number(nameof(PulseDuration), LightDefaults.PulseDuration, .1, 120);
     // Espacio estable: activar/desactivar el halo no redimensiona el contenido.
-    /// <summary>Propiedad enlazable: Espacio estable reservado alrededor del contenido, entre 0 y 256 dp. Valor inicial 24.</summary>
+    /// <summary>Propiedad enlazable: Espacio estable reservado alrededor del contenido, entre 0 y 256 dp. Valor inicial 8.</summary>
     public static readonly BindableProperty GlowPaddingProperty = Number(nameof(GlowPadding), LightDefaults.GlowPadding, 0, 256);
 
     /// <summary>Activa o desvanece la decoración sin modificar el contenido nativo; Input conserva un contorno estático de foco.</summary>
@@ -113,23 +115,25 @@ public sealed partial class BorderBeam : ContentView
     public double CornerRadius { get => (double)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
     /// <summary>Grosor en dp, entre 0 y 24. Valor inicial 1.</summary>
     public double LineWidth { get => (double)GetValue(LineWidthProperty); set => SetValue(LineWidthProperty, value); }
-    /// <summary>Fracción iluminada del perímetro, entre 0 y 1. Valor inicial 0.5; 1 ilumina todo el contorno sin extremos.</summary>
+    /// <summary>Opacidad de la línea en reposo, entre 0 y 1.</summary>
+    public double LineOpacity { get => (double)GetValue(LineOpacityProperty); set => SetValue(LineOpacityProperty, value); }
+    /// <summary>Fracción iluminada del perímetro, entre 0 y 1.</summary>
     public double LengthRatio { get => (double)GetValue(LengthRatioProperty); set => SetValue(LengthRatioProperty, value); }
-    /// <summary>Segundos por vuelta, entre 0.1 y 120. Valor inicial 12.</summary>
+    /// <summary>Segundos por vuelta, entre 0.1 y 120. Valor inicial 2.6.</summary>
     public double Duration { get => (double)GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
-    /// <summary>Profundidad interior base en dp, entre 0 y 512. Valor inicial 44.</summary>
+    /// <summary>Profundidad interior base en dp, entre 0 y 512. Valor inicial 16.</summary>
     public double InnerGlowSize { get => (double)GetValue(InnerGlowSizeProperty); set => SetValue(InnerGlowSizeProperty, value); }
-    /// <summary>Intensidad interior máxima, entre 0 y 1. Valor inicial 0.22.</summary>
+    /// <summary>Intensidad interior máxima, entre 0 y 1. Valor inicial 0.55.</summary>
     public double InnerGlowOpacity { get => (double)GetValue(InnerGlowOpacityProperty); set => SetValue(InnerGlowOpacityProperty, value); }
-    /// <summary>Tamaño exterior en dp, entre 0 y 128. Valor inicial 7.</summary>
+    /// <summary>Tamaño exterior en dp, entre 0 y 128. Valor inicial 4.</summary>
     public double OuterGlowSize { get => (double)GetValue(OuterGlowSizeProperty); set => SetValue(OuterGlowSizeProperty, value); }
-    /// <summary>Intensidad exterior máxima, entre 0 y 1. Valor inicial 0.32.</summary>
+    /// <summary>Intensidad exterior máxima, entre 0 y 1. Valor inicial 0.16.</summary>
     public double OuterGlowOpacity { get => (double)GetValue(OuterGlowOpacityProperty); set => SetValue(OuterGlowOpacityProperty, value); }
-    /// <summary>Amplitud de respiración entre 0 y 1. Cero la desactiva; valor inicial 0.55.</summary>
+    /// <summary>Amplitud de respiración entre 0 y 1. Cero la desactiva y es el valor inicial.</summary>
     public double PulseAmount { get => (double)GetValue(PulseAmountProperty); set => SetValue(PulseAmountProperty, value); }
     /// <summary>Segundos por respiración, entre 0.1 y 120. Valor inicial 4.8.</summary>
     public double PulseDuration { get => (double)GetValue(PulseDurationProperty); set => SetValue(PulseDurationProperty, value); }
-    /// <summary>Espacio estable reservado alrededor del contenido, entre 0 y 256 dp. Valor inicial 24.</summary>
+    /// <summary>Espacio estable reservado alrededor del contenido, entre 0 y 256 dp. Valor inicial 8.</summary>
     public double GlowPadding { get => (double)GetValue(GlowPaddingProperty); set => SetValue(GlowPaddingProperty, value); }
     /// <summary>Passive observations of the selected drawing host; not presentation FPS.</summary>
     public SurfaceSnapshot? GetSurfaceSnapshot() => _surface?.Snapshot();
@@ -165,7 +169,7 @@ public sealed partial class BorderBeam : ContentView
         {
             Radius = ResolveRadius(), Colors = _colorSnapshot,
             LineEnabled = LineEnabled, InnerGlowEnabled = InnerGlowEnabled, OuterGlowEnabled = OuterGlowEnabled,
-            LineWidth = LineWidth, LengthRatio = LengthRatio, InnerGlowSize = InnerGlowSize, InnerGlowOpacity = InnerGlowOpacity,
+            LineWidth = LineWidth, LineOpacity = LineOpacity, LengthRatio = LengthRatio, InnerGlowSize = InnerGlowSize, InnerGlowOpacity = InnerGlowOpacity,
             OuterGlowSize = OuterGlowSize, OuterGlowOpacity = OuterGlowOpacity,
             PulseAmount = PulseAmount, PulseDuration = PulseDuration, Padding = GlowPadding,
         };

@@ -8,7 +8,7 @@ internal static class InputFocusAppearance
         if (!focused) return rest;
         return rest with
         {
-            LineEnabled = true, LineWidth = Math.Max(minimumWidth, rest.LineWidth), LengthRatio = 1,
+            LineEnabled = true, LineWidth = Math.Max(minimumWidth, rest.LineWidth), LineOpacity = 1, LengthRatio = 1,
             PulseAmount = 0,
             // With decorative light off, retain a static focus outline without halos.
             InnerGlowEnabled = active && rest.InnerGlowEnabled,

@@ -6,8 +6,8 @@ By Horus Studio.
 
 | App | BorderBeam package | Rendering |
 | --- | --- | --- |
-| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `0.1.0-preview.19` | Choose the SkiaSharp or DrawnUI connector. |
-| Uno Platform for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `0.1.0-preview.7` | Uses the Uno Skia renderer. |
+| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `0.1.0-preview.20` | Choose the SkiaSharp or DrawnUI connector. |
+| Uno Platform for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `0.1.0-preview.8` | Uses the Uno Skia renderer. |
 
 [Quickstart](QUICKSTART.md) · [Private preview validation](docs/validation.md)
 
@@ -37,11 +37,11 @@ Bind `IsActive` to control when the light appears. Use `IsAnimating` to pause mo
 
 | Integration | Attached properties |
 | --- | ---: |
-| .NET MAUI with SkiaSharp | 24 |
-| .NET MAUI with DrawnUI | 24 |
-| Uno Platform with Skia | 23 |
+| .NET MAUI with SkiaSharp | 25 |
+| .NET MAUI with DrawnUI | 25 |
+| Uno Platform with Skia | 24 |
 
-All three integrations share 22 attached property names for appearance, motion, and interaction feedback. Use the same settings for presets and custom colors, the line and both glows, rotation speed, breathing, and focus or press feedback. See [shared XAML settings and color examples](QUICKSTART.md#customize-borderbeam-on-maui-and-uno).
+All three integrations share 23 attached property names for appearance, motion, and interaction feedback. Use the same settings for presets and custom colors, the line and both glows, rotation speed, breathing, and focus or press feedback. See [shared XAML settings and color examples](QUICKSTART.md#customize-borderbeam-on-maui-and-uno).
 
 MAUI adds `RemoveNativeBorder` and `InputHorizontalPadding` for supported fields. In Uno, configure the control’s border and padding in its XAML style and use `IsEditing` when your app manages the editing state.
 
@@ -70,7 +70,7 @@ Install the Uno package in a .NET 10 app with Uno’s Skia renderer. Apply the e
 
 This release covers iOS and Android. The effect follows rectangular bounds with uniform corners. Leave room around the control for an outer glow. Small controls such as switches, sliders, and progress indicators can sit inside a decorated group.
 
-See the [private preview validation](docs/validation.md) for the device results.
+For previous device checks, see the [private preview validation](docs/validation.md) for the device results.
 
 ## Optional MAUI skill
 

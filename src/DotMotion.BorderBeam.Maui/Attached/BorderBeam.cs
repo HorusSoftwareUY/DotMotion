@@ -29,9 +29,11 @@ public static partial class BorderBeam
     /// <summary>Shows the outer halo within available clipping space.</summary>
     public static readonly BindableProperty OuterGlowEnabledProperty = Option("OuterGlowEnabled", true);
     /// <summary>Outline width in dp, from 0 to 24.</summary>
-    public static readonly BindableProperty LineWidthProperty = Option("LineWidth", 1d, value => Finite(value, 0, 24));
+    public static readonly BindableProperty LineWidthProperty = Option("LineWidth", LightDefaults.LineWidth, value => Finite(value, 0, 24));
     /// <summary>Illuminated outline fraction from 0 to 1.</summary>
-    public static readonly BindableProperty LengthRatioProperty = Option("LengthRatio", .5d, value => Finite(value, 0, 1));
+    public static readonly BindableProperty LengthRatioProperty = Option("LengthRatio", LightDefaults.LengthRatio, value => Finite(value, 0, 1));
+    /// <summary>Resting line opacity from 0 to 1. Focus feedback uses full line opacity.</summary>
+    public static readonly BindableProperty LineOpacityProperty = Option("LineOpacity", LightDefaults.LineOpacity, value => Finite(value, 0, 1));
     /// <summary>Uniform radius in dp; -1 infers a full uniform clip or a native Border/Button/ImageButton/BoxView radius.</summary>
     public static readonly BindableProperty CornerRadiusProperty = Option("CornerRadius", -1d, value => Finite(value, -1, 512));
     /// <summary>Explicit, reversible removal of the native input frame/background; native editing remains unchanged.</summary>
@@ -40,21 +42,21 @@ public static partial class BorderBeam
     public static readonly BindableProperty InputHorizontalPaddingProperty = Option("InputHorizontalPadding", -1d,
         value => value is double d && double.IsFinite(d) && (d == -1 || d >= 0 && d <= 256));
     /// <summary>Seconds per circuit.</summary>
-    public static readonly BindableProperty DurationProperty = Option("Duration", 12d, value => Finite(value, .1, 120));
+    public static readonly BindableProperty DurationProperty = Option("Duration", LightDefaults.Duration, value => Finite(value, .1, 120));
     /// <summary>Inner glow depth in dp.</summary>
-    public static readonly BindableProperty InnerGlowSizeProperty = Option("InnerGlowSize", 44d, value => Finite(value, 0, 512));
+    public static readonly BindableProperty InnerGlowSizeProperty = Option("InnerGlowSize", LightDefaults.InnerGlowSize, value => Finite(value, 0, 512));
     /// <summary>Inner glow opacity from 0 to 1.</summary>
-    public static readonly BindableProperty InnerGlowOpacityProperty = Option("InnerGlowOpacity", .22d, value => Finite(value, 0, 1));
+    public static readonly BindableProperty InnerGlowOpacityProperty = Option("InnerGlowOpacity", LightDefaults.InnerGlowOpacity, value => Finite(value, 0, 1));
     /// <summary>Outer halo size in dp.</summary>
-    public static readonly BindableProperty OuterGlowSizeProperty = Option("OuterGlowSize", 7d, value => Finite(value, 0, 128));
+    public static readonly BindableProperty OuterGlowSizeProperty = Option("OuterGlowSize", LightDefaults.OuterGlowSize, value => Finite(value, 0, 128));
     /// <summary>Outer halo opacity from 0 to 1.</summary>
-    public static readonly BindableProperty OuterGlowOpacityProperty = Option("OuterGlowOpacity", .32d, value => Finite(value, 0, 1));
+    public static readonly BindableProperty OuterGlowOpacityProperty = Option("OuterGlowOpacity", LightDefaults.OuterGlowOpacity, value => Finite(value, 0, 1));
     /// <summary>Breathing amplitude; 0 disables breathing.</summary>
-    public static readonly BindableProperty PulseAmountProperty = Option("PulseAmount", .55d, value => Finite(value, 0, 1));
+    public static readonly BindableProperty PulseAmountProperty = Option("PulseAmount", LightDefaults.PulseAmount, value => Finite(value, 0, 1));
     /// <summary>Seconds per breath.</summary>
-    public static readonly BindableProperty PulseDurationProperty = Option("PulseDuration", 4.8d, value => Finite(value, .1, 120));
+    public static readonly BindableProperty PulseDurationProperty = Option("PulseDuration", LightDefaults.PulseDuration, value => Finite(value, .1, 120));
     /// <summary>Decoration space in dp; does not change consumer padding.</summary>
-    public static readonly BindableProperty GlowPaddingProperty = Option("GlowPadding", 24d, value => Finite(value, 0, 256));
+    public static readonly BindableProperty GlowPaddingProperty = Option("GlowPadding", LightDefaults.GlowPadding, value => Finite(value, 0, 256));
     /// <summary>Emphasizes supported inputs while editing or their selector is open; not persistent selection.</summary>
     public static readonly BindableProperty FocusFeedbackEnabledProperty = Option("FocusFeedbackEnabled", true);
     /// <summary>Minimum outline width in dp while an input is editing or its selector is open.</summary>
@@ -102,6 +104,10 @@ public static partial class BorderBeam
     public static double GetLineWidth(BindableObject view) => (double)view.GetValue(LineWidthProperty);
     /// <summary>Outline width in dp, from 0 to 24.</summary>
     public static void SetLineWidth(BindableObject view, double value) => view.SetValue(LineWidthProperty, value);
+    /// <summary>Resting line opacity from 0 to 1.</summary>
+    public static double GetLineOpacity(BindableObject view) => (double)view.GetValue(LineOpacityProperty);
+    public static void SetLineOpacity(BindableObject view, double value) => view.SetValue(LineOpacityProperty, value);
+
     /// <summary>Illuminated outline fraction from 0 to 1.</summary>
     public static double GetLengthRatio(BindableObject view) => (double)view.GetValue(LengthRatioProperty);
     /// <summary>Illuminated outline fraction from 0 to 1.</summary>
@@ -464,6 +470,7 @@ public static partial class BorderBeam
             _beam.PulseDuration = GetPulseDuration(_target);
             _beam.GlowPadding = GetGlowPadding(_target);
             _beam.LineEnabled = focused || GetLineEnabled(_target);
+            _beam.LineOpacity = focused ? 1 : GetLineOpacity(_target);
             _beam.LineWidth = focused ? Math.Max(GetFocusLineWidth(_target), GetLineWidth(_target)) : GetLineWidth(_target);
             _beam.LengthRatio = focused ? 1 : GetLengthRatio(_target);
             _beam.InnerGlowEnabled = GetInnerGlowEnabled(_target) && (!focused || GetIsActive(_target));

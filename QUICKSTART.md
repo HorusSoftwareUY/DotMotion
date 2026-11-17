@@ -1,6 +1,6 @@
 # BorderBeam Quickstart
 
-Choose [.NET MAUI](#net-maui) or [Uno Platform](#uno-platform). The package references below pin MAUI preview.19 and Uno preview.7. See [shared customization](#customize-borderbeam-on-maui-and-uno) after installation. For this private preview, add the folder containing the supplied `.nupkg` files as a local source in your app’s `NuGet.Config`. Keep NuGet.org available for dependencies.
+Choose [.NET MAUI](#net-maui) or [Uno Platform](#uno-platform). The package references below pin MAUI preview.20 and Uno preview.8. See [shared customization](#customize-borderbeam-on-maui-and-uno) after installation. For this private preview, add the folder containing the supplied `.nupkg` files as a local source in your app’s `NuGet.Config`. Keep NuGet.org available for dependencies.
 
 ## .NET MAUI
 
@@ -20,8 +20,8 @@ Choose one rendering connector. The example uses SkiaSharp. Use the same DotMoti
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[0.1.0-preview.19]" />
-    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[0.1.0-preview.19]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[0.1.0-preview.20]" />
+    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[0.1.0-preview.20]" />
 </ItemGroup>
 ```
 
@@ -101,7 +101,7 @@ Add the reference to your Uno app project. If your project uses central package 
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.7]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.8]" />
 </ItemGroup>
 ```
 
@@ -161,12 +161,14 @@ dotmotion:BorderBeam.PulseAmount="0"
 
 | Settings | What to change |
 | --- | --- |
-| `LineWidth`, `LengthRatio` | Set line width and the fraction of the perimeter that lights up. Use `LengthRatio="1"` for the full perimeter. |
+| `LineWidth`, `LineOpacity`, `LengthRatio` | Set line width, resting line opacity (0 to 1), and the fraction of the perimeter that lights up. Use `LengthRatio="1"` for the full perimeter. |
 | `InnerGlowSize`, `InnerGlowOpacity` | Adjust how far the glow reaches inward and how bright it is. |
 | `OuterGlowSize`, `OuterGlowOpacity`, `GlowPadding` | Adjust the outer halo and the space reserved for drawing it. |
 | `Duration`, `PulseAmount`, `PulseDuration` | Set seconds per circuit, breathing intensity, and seconds per breath. |
 | `CornerRadius` | Match a uniform corner radius or use `-1` to infer it from the control. |
 | `FocusFeedbackEnabled`, `FocusLineWidth`, `PressFeedbackEnabled` | Configure the focus outline and the visual response to pressing a supported button. |
+
+The defaults use the Spectrum palette, a 1 dp line at 0.55 opacity, and a 47% beam that completes a circuit in 2.6 seconds. The inner glow is 16 dp at 0.55 opacity, and the outer glow is 4 dp at 0.16 opacity with 8 dp of drawing space. Breathing starts off. The resting line opacity leaves both glow settings alone. When focus feedback is enabled, the input still shows a full-strength outline using the selected colors.
 
 ### Use custom colors
 
