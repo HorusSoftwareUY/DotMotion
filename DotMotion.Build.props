@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <MauiVersion>10.0.80</MauiVersion>
-    <Version>0.1.0-preview.19</Version>
+    <Version>0.1.0-preview.20</Version>
     <Authors>Horus Studio</Authors>
     <Copyright>Copyright (c) 2026 Horus Studio</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

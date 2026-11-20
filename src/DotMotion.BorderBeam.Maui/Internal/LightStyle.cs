@@ -8,4 +8,4 @@ internal readonly record struct LightStyle(
     float CornerRadius, float BorderWidth, float BeamLength, float BeamLengthRatio,
     float GlowSize, float GlowOpacity, float InnerGlowSize, float InnerGlowOpacity,
     float PulseAmount, float PulseDuration, float Inset, SKColor TrackColor,
-    SKColor[] Colors, bool Reverse, bool IsActive, bool OuterGlowEnabled, bool LineEnabled = true);
+    SKColor[] Colors, bool Reverse, bool IsActive, bool OuterGlowEnabled, bool LineEnabled, float LineOpacity);

@@ -5,7 +5,7 @@ Add an animated gradient around existing Uno Platform controls on iOS and Androi
 Add this package reference to your Uno app. The app uses its existing Skia renderer.
 
 ```xml
-<PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.7]" />
+<PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.8]" />
 ```
 
 Declare `xmlns:dotmotion="using:DotMotion.Effects"` on your XAML page and apply the effect to an existing control that is inside a `Grid` in the same scrolling region.
@@ -45,7 +45,7 @@ Use the same attached property names in Uno and MAUI. This example shows a fixed
 | Properties | Use |
 | --- | --- |
 | `Palette`, `Colors` | Choose a preset or supply your own stops. Custom colors take precedence when the collection is nonempty. |
-| `LineEnabled`, `LineWidth`, `LengthRatio` | Show the line, set its width in logical units, and choose the illuminated fraction of the perimeter (0 to 1). |
+| `LineEnabled`, `LineWidth`, `LineOpacity`, `LengthRatio` | Show the line, set its width and resting opacity, and choose the illuminated fraction of the perimeter (0 to 1). |
 | `InnerGlowEnabled`, `InnerGlowSize`, `InnerGlowOpacity` | Enable and tune the inward glow. |
 | `OuterGlowEnabled`, `OuterGlowSize`, `OuterGlowOpacity`, `GlowPadding` | Enable and tune the outside glow and the space available for it. |
 | `Duration`, `PulseAmount`, `PulseDuration` | Set seconds per circuit, breathing amplitude (0 to 1), and seconds per breath. |

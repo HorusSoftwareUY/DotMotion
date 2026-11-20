@@ -2,14 +2,13 @@ using SkiaSharp;
 
 namespace DotMotion;
 
-// Estos valores conservan los últimos ajustes del usuario antes de agregar Customize.
-// Solo GlowPadding aumenta de 9 a 24 para dejar espacio a los tamaños del editor exterior.
+// Valores iniciales compartidos por el wrapper MAUI y las propiedades adjuntas de MAUI y Uno.
 internal static class LightDefaults
 {
-    public const double LineWidth = 1, LengthRatio = .5, Duration = 12;
-    public const double InnerGlowSize = 44, InnerGlowOpacity = .22;
-    public const double OuterGlowSize = 7, OuterGlowOpacity = .32;
-    public const double PulseAmount = .55, PulseDuration = 4.8, GlowPadding = 24;
+    public const double LineWidth = 1, LineOpacity = .55, LengthRatio = .47, Duration = 2.6;
+    public const double InnerGlowSize = 16, InnerGlowOpacity = .55;
+    public const double OuterGlowSize = 4, OuterGlowOpacity = .16;
+    public const double PulseAmount = 0, PulseDuration = 4.8, GlowPadding = 8;
 }
 
 // Foto del estilo: se reconstruye al cambiar una propiedad, NO para cada cuadro.
@@ -22,6 +21,7 @@ internal sealed record LightAppearance
     public bool InnerGlowEnabled { get; init; } = true;
     public bool OuterGlowEnabled { get; init; } = true;
     public double LineWidth { get; init; } = LightDefaults.LineWidth;
+    public double LineOpacity { get; init; } = LightDefaults.LineOpacity;
     public double LengthRatio { get; init; } = LightDefaults.LengthRatio;
     public double InnerGlowSize { get; init; } = LightDefaults.InnerGlowSize;
     public double InnerGlowOpacity { get; init; } = LightDefaults.InnerGlowOpacity;
@@ -33,7 +33,7 @@ internal sealed record LightAppearance
     public SKColor[] Colors { get; init; } = PaletteCatalog.Find(BorderBeamPalette.Spectrum).Colors.Select(SKColor.Parse).ToArray();
 
     public bool HasVisibleLight => Colors.Length > 0 && LengthRatio > 0 &&
-        (LineEnabled && LineWidth > 0 || InnerGlowEnabled && InnerGlowSize > 0 && InnerGlowOpacity > 0 ||
+        (LineEnabled && LineWidth > 0 && LineOpacity > 0 || InnerGlowEnabled && InnerGlowSize > 0 && InnerGlowOpacity > 0 ||
          OuterGlowEnabled && OuterGlowSize > 0 && OuterGlowOpacity > 0);
 
     public LightStyle ToStyle() => new(
@@ -54,5 +54,6 @@ internal sealed record LightAppearance
         false,
         true, // La activación global se desvanece mediante LightFrame.Opacity.
         OuterGlowEnabled,
-        LineEnabled && LineWidth > 0);
+        LineEnabled && LineWidth > 0,
+        (float)LineOpacity);
 }

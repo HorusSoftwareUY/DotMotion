@@ -23,7 +23,7 @@ internal sealed class ContinuousLightRenderer : IDisposable
         uniform float innerStrength;
         uniform float outerSize;
         uniform float outerStrength;
-        uniform float lineEnabled;
+        uniform float lineOpacity;
         uniform float layer;
         uniform shader palette;
 
@@ -118,7 +118,7 @@ internal sealed class ContinuousLightRenderer : IDisposable
                 float falloff = max(1.0 - max(-distance, 0.0) / max(innerDepth, 0.0001), 0.0);
                 alpha = innerStrength * falloff * falloff * inside;
             } else {
-                float line = lineEnabled * (1.0 - smoothstep(
+                float line = lineOpacity * (1.0 - smoothstep(
                     borderWidth * 0.5 - pixelSize * 0.5,
                     borderWidth * 0.5 + pixelSize * 0.5,
                     abs(distance + borderWidth * 0.5)));
@@ -185,7 +185,7 @@ internal sealed class ContinuousLightRenderer : IDisposable
             _trackPaint.StrokeWidth = style.BorderWidth;
             canvas.DrawRoundRect(rect, r, r, _trackPaint);
         }
-        if (!style.LineEnabled && !style.OuterGlowEnabled) return;
+        if ((!style.LineEnabled || style.LineOpacity <= 0) && !style.OuterGlowEnabled) return;
         Draw(canvas, size, style, progress, seconds, false);
     }
 
@@ -214,7 +214,7 @@ internal sealed class ContinuousLightRenderer : IDisposable
         _uniforms["innerStrength"] = breath.InnerOpacity;
         _uniforms["outerSize"] = Math.Max(0, style.GlowSize);
         _uniforms["outerStrength"] = style.OuterGlowEnabled && style.GlowSize > 0 ? breath.OuterOpacity : 0f;
-        _uniforms["lineEnabled"] = style.LineEnabled && style.BorderWidth > 0 ? 1f : 0f;
+        _uniforms["lineOpacity"] = style.LineEnabled && style.BorderWidth > 0 ? style.LineOpacity : 0f;
         _uniforms["layer"] = inner ? 0f : 1f;
         using var shader = _effect.ToShader(_uniforms, _children);
         _paint.Shader = shader;

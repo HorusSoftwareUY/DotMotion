@@ -19,6 +19,8 @@ public static partial class BorderBeam
         AppearanceOption<bool>("OuterGlowEnabled", true);
     public static readonly DependencyProperty LineWidthProperty =
         AppearanceOption<double>("LineWidth", LightDefaults.LineWidth);
+    public static readonly DependencyProperty LineOpacityProperty =
+        AppearanceOption<double>("LineOpacity", LightDefaults.LineOpacity);
     public static readonly DependencyProperty LengthRatioProperty =
         AppearanceOption<double>("LengthRatio", LightDefaults.LengthRatio);
     public static readonly DependencyProperty DurationProperty =
@@ -73,6 +75,11 @@ public static partial class BorderBeam
         ReadNumber(target, LineWidthProperty, 0, 24, LightDefaults.LineWidth);
     public static void SetLineWidth(DependencyObject target, double value) =>
         SetNumber(target, LineWidthProperty, value, 0, 24);
+
+    public static double GetLineOpacity(DependencyObject target) =>
+        ReadNumber(target, LineOpacityProperty, 0, 1, LightDefaults.LineOpacity);
+    public static void SetLineOpacity(DependencyObject target, double value) =>
+        SetNumber(target, LineOpacityProperty, value, 0, 1);
 
     public static double GetLengthRatio(DependencyObject target) =>
         ReadNumber(target, LengthRatioProperty, 0, 1, LightDefaults.LengthRatio);

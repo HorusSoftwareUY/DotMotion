@@ -10,9 +10,10 @@ void Check(bool condition, string description)
     passed++; Console.WriteLine($"PASS {description}");
 }
 
-var rest = new LightAppearance { LineEnabled = false, LineWidth = .5, LengthRatio = .25, PulseAmount = .55 };
+var rest = new LightAppearance { LineEnabled = false, LineWidth = .5, LineOpacity = 0, LengthRatio = .25, PulseAmount = .55 };
 var focused = InputFocusAppearance.Resolve(rest, true, true);
 Check(focused.LineEnabled && focused.LineWidth == 1.5 && focused.LengthRatio == 1, "Focus adds a 1.5-unit full outline to an inner-only resting style");
+Check(focused.LineOpacity == 1 && rest.LineOpacity == 0, "The focus outline stays visible when the resting line is transparent");
 Check(focused.PulseAmount == 0, "Focus is static");
 Check(!rest.LineEnabled && rest.LineWidth == .5 && rest.LengthRatio == .25 && rest.PulseAmount == .55, "Focus does not overwrite the consumer's resting values");
 Check(ReferenceEquals(rest, InputFocusAppearance.Resolve(rest, false, true)), "Unfocus restores the original appearance");

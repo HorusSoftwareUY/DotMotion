@@ -15,7 +15,7 @@ xmlns:dotmotion="clr-namespace:DotMotion.Effects;assembly=DotMotion.BorderBeam.M
 <Button Text="Continue" dotmotion:BorderBeam.IsEnabled="True" />
 ```
 
-Custom Colors, Palette, LineEnabled, InnerGlowEnabled, OuterGlowEnabled, LineWidth, LengthRatio (0–1), Duration, glow sizes/opacities and breathing settings support XAML and bindings. For an input with a single focus outline, opt in to `dotmotion:BorderBeam.RemoveNativeBorder="True"`; native editing and commands stay on the existing control. Focus feedback uses a minimum 1.5 dp full outline. Disable FocusFeedbackEnabled or PressFeedbackEnabled to manage those appearances yourself. Persistent selection remains app-owned.
+Custom Colors, Palette, LineEnabled, InnerGlowEnabled, OuterGlowEnabled, LineWidth, LineOpacity, LengthRatio (0–1), Duration, glow sizes/opacities and breathing settings support XAML and bindings. For an input with a single focus outline, opt in to `dotmotion:BorderBeam.RemoveNativeBorder="True"`; native editing and commands stay on the existing control. Focus feedback uses a minimum 1.5 dp full outline. Disable FocusFeedbackEnabled or PressFeedbackEnabled to manage those appearances yourself. Persistent selection remains app-owned.
 
 The automatic decoration uses an existing supported native host without adding managed layout children. Parent clipping can still limit an outer halo; the library never changes consumer padding or margins silently. The wrapper API and its optional interaction presets remain available with a separate `DotMotion` namespace alias.
 

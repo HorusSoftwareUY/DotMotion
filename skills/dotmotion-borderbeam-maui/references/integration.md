@@ -55,7 +55,7 @@ Do not replace existing styles with wrapper interaction presets when the develop
 
 ## Appearance
 
-Defaults: Spectrum palette, 1 dp line, LengthRatio .5, Duration 12 seconds, inner size/opacity 44/.22, outer 7/.32, PulseAmount .55, PulseDuration 4.8 seconds, GlowPadding 24 dp. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
+Defaults: Spectrum palette, 1 dp line at LineOpacity .55, LengthRatio .47, Duration 2.6 seconds, inner size/opacity 16/.55, outer 4/.16, PulseAmount 0, PulseDuration 4.8 seconds and GlowPadding 8 dp. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
 
 Colors is an instance-owned ObservableCollection of MAUI Color values; nonempty overrides Palette, clearing restores Palette. Edit UI collections on the UI thread. LengthRatio is 0–1, including a full seamless perimeter at 1. Layer flags are independent. GlowPadding in the attached API extends drawing space without changing the consumer's padding; parent clipping can still limit the halo. The wrapper reserves that space in its own layout.
 

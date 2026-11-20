@@ -297,6 +297,7 @@ public static partial class BorderBeam
                 InnerGlowEnabled = GetInnerGlowEnabled(_target),
                 OuterGlowEnabled = GetOuterGlowEnabled(_target),
                 LineWidth = GetLineWidth(_target),
+                LineOpacity = GetLineOpacity(_target),
                 LengthRatio = GetLengthRatio(_target),
                 InnerGlowSize = GetInnerGlowSize(_target),
                 InnerGlowOpacity = GetInnerGlowOpacity(_target),
