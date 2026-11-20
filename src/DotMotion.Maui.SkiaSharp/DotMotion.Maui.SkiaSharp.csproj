@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../DotMotion.Build.props" />
+  <PropertyGroup><PackageId>HorusStudio.DotMotion.Maui.SkiaSharp</PackageId><RootNamespace>DotMotion</RootNamespace><Description>Direct SkiaSharp rendering connector for DotMotion effects on .NET MAUI iOS and Android. Uses Metal on iOS and OpenGL on Android.</Description></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../DotMotion.Maui.Core/DotMotion.Maui.Core.csproj" /><PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.148.0" /></ItemGroup>
+</Project>

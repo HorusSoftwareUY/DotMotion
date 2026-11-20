@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../DotMotion.Build.props" />
+  <PropertyGroup><PackageId>HorusStudio.DotMotion.Maui.Core</PackageId><RootNamespace>DotMotion</RootNamespace><Description>Shared rendering contracts and registration for DotMotion effects on .NET MAUI. Installed transitively by effects and rendering connectors.</Description></PropertyGroup>
+  <ItemGroup><PackageReference Include="SkiaSharp" Version="4.148.0" /></ItemGroup>
+</Project>

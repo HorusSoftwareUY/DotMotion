@@ -1,0 +1,4 @@
+interface:
+  display_name: "DotMotion BorderBeam MAUI"
+  short_description: "Add BorderBeam to MAUI or supported DrawnUI controls"
+  default_prompt: "Use $dotmotion-borderbeam-maui to add BorderBeam to my existing controls, preserving their styles and using my chosen connector."

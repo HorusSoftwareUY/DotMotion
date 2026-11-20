@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../DotMotion.Build.props" />
+  <PropertyGroup><PackageId>HorusStudio.DotMotion.Maui.DrawnUI</PackageId><RootNamespace>DotMotion</RootNamespace><Description>DrawnUI rendering connector for DotMotion effects on .NET MAUI iOS and Android. Supports native MAUI views and supported DrawnUI controls.</Description></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../DotMotion.Maui.Core/DotMotion.Maui.Core.csproj" /><PackageReference Include="DrawnUi.Maui" Version="1.10.7.9" /><PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.80" /></ItemGroup>
+</Project>
