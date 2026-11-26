@@ -72,9 +72,12 @@ This release covers iOS and Android. The effect follows rectangular bounds with 
 
 For previous device checks, see the [private preview validation](docs/validation.md) for the device results.
 
-## Optional MAUI skill
+## Optional integration skills
 
-The [DotMotion BorderBeam MAUI skill](skills/dotmotion-borderbeam-maui/SKILL.md) helps Codex choose and register a connector and apply the effect to existing controls. Copy the entire `dotmotion-borderbeam-maui` folder into your project’s `.agents/skills/` directory, then open a new Codex session.
+- [MAUI and DrawnUI](skills/dotmotion-borderbeam-maui/SKILL.md): choose and register one MAUI connector and apply BorderBeam to existing native or supported drawn controls.
+- [Uno Platform](skills/dotmotion-borderbeam-uno/SKILL.md): integrate the Uno package, reuse a suitable Grid host and customize appearance without changing the app's styles.
+
+For Codex, copy the entire selected skill folder into your project's `.agents/skills/` directory, then open a new session. The Markdown instructions and references can also be provided to another compatible AI coding assistant; `agents/openai.yaml` is optional Codex UI metadata.
 
 ## License
 
