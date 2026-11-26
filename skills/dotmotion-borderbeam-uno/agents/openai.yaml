@@ -1,0 +1,4 @@
+interface:
+  display_name: "DotMotion BorderBeam Uno"
+  short_description: "Add BorderBeam to existing Uno Platform controls"
+  default_prompt: "Use $dotmotion-borderbeam-uno to add BorderBeam to my existing Uno controls while preserving their styles, bindings and interactions."
