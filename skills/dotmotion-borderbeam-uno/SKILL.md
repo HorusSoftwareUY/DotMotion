@@ -5,27 +5,124 @@ description: Install, customize, or remove DotMotion BorderBeam on existing Uno 
 
 # DotMotion BorderBeam for Uno
 
-Read [the integration reference](references/integration.md) for package setup, supported targets, the 24 attached properties and examples. Apply the real package to existing controls; do not copy renderer sources or approximate the effect.
+Self-contained integration instructions. No companion Markdown files are required. Apply the real NuGet to existing Uno controls; do not copy renderer sources or approximate the effect.
 
-## Choose package and compatibility
+## Compatibility and scope
 
 Inspect the Uno project, target frameworks, renderer, package management and NuGet sources before editing. Install only `HorusStudio.DotMotion.BorderBeam.Uno`: Uno uses its existing Skia renderer, without DotMotion MAUI Core, a MAUI connector, DrawnUI, `MauiProgram` registration or a new `UseDotMotion...` call.
 
-Use the exact version requested or supplied. The reference documents private preview.8, not an assertion of public availability. For a private kit, use its local feed and verify the package metadata. For a public release, verify that the requested version exists on NuGet.org before recommending its install command. Preserve existing sources and central package management. Do not publish a package as part of integration.
+Use the exact version requested or supplied. The examples below document private preview.8, not an assertion of public availability. For a private kit, use its local feed and verify the package metadata. For a public release, verify that the requested version exists on NuGet.org before recommending its install command. Preserve existing sources and central package management. Do not publish a package as part of integration.
 
 The documented scope is .NET 10 Uno with the Skia renderer on iOS and Android. Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2 are the tested baseline, not a promise for every later version. Do not apply the MAUI SkiaSharp 4.x requirement to Uno. Report dependency conflicts before changing unrelated pins or the toolchain. Preserve other target frameworks and discuss conditional integration when needed; desktop and WebAssembly are outside this release's validated scope.
 
-## Decorate existing content
+Preserve existing dimensions, fonts, backgrounds, native corner radius, styles, templates, commands, bindings and events unless the requested design requires a change. Find and reuse the suitable Grid host described below; do not insert one per element automatically or move content across scroll boundaries.
 
-Declare `xmlns:dotmotion="using:DotMotion.Effects"` and add `dotmotion:BorderBeam.IsEnabled="True"` to a supported existing target. Preserve dimensions, fonts, backgrounds, native corner radius, styles, templates, commands, bindings and events unless the requested design requires a change.
+## Package and installation
 
-Find a `Grid` ancestor inside the same scrolling region. The Uno host search stops at scroll/list/carousel boundaries. Reuse an existing suitable Grid; do not insert one per element automatically. If none exists, explain the small host change needed rather than silently moving controls into a different scroll region. A shared Grid can host decorated and undecorated siblings. Keep its row/column layout intact.
+Reference baseline: `HorusStudio.DotMotion.BorderBeam.Uno` **0.1.0-preview.8**, .NET 10, Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2. Verify against the requested package when using another version. iOS and Android with Uno's Skia renderer are in scope.
 
-For virtualized rows, keep the host Grid inside the item template and bind activation to each item's data. Distinguish decorating a viewport from decorating its rows. Preserve recycling and test that the effect follows the current item after scrolling.
+In the app project (or put the version in `Directory.Packages.props` for central package management):
 
-Only rectangular contours with uniform corners are supported. `CornerRadius=-1` infers supported uniform native corners; `0` explicitly means square corners. A nonnegative effect radius does not change the control's own shape or clipping. Match a requested radius to the existing shape, or explain the mismatch; do not rewrite the native radius merely to demonstrate the effect. Outer glow needs drawing room and compatible ancestor clipping; `GlowPadding` does not add layout spacing or defeat clipping.
+```xml
+<ItemGroup>
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.8]" />
+</ItemGroup>
+```
 
-## Appearance and interaction
+For private testing, add the supplied package directory as a local source in the app's NuGet.Config, keeping existing dependency sources and respecting package source mapping. Do not assume this preview is available on NuGet.org. No connector registration is required.
+
+## Minimal integration
+
+Keep the existing Page's `x:Class` and namespaces. Add `xmlns:dotmotion="using:DotMotion.Effects"`. On an existing supported control inside a suitable Grid, add only:
+
+```xml
+dotmotion:BorderBeam.IsEnabled="True"
+```
+
+A contextual example (the content and native styling belong to the app):
+
+```xml
+<Grid Padding="16">
+    <Border x:Name="BeamTarget"
+            CornerRadius="16"
+            Background="#2D3643"
+            Padding="16"
+            dotmotion:BorderBeam.IsEnabled="True">
+        <TextBlock Text="Recent activity" />
+    </Border>
+</Grid>
+```
+
+The example assumes `xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"` on the Page. Reuse an existing suitable Grid and preserve the consumer's styles instead of reproducing this design.
+
+## Supported geometry and controls
+
+The adapter accepts `Border`, `Panel` subclasses (including Grid, StackPanel, RelativePanel, Canvas and VariableSizedWrapGrid), `Button`, `TextBox`, `ComboBox`, `AutoSuggestBox`, `DatePicker`, `CalendarDatePicker`, `TimePicker`, `Image`, `Rectangle`, `ScrollViewer`, `ListViewBase` subclasses such as ListView/GridView, `FlipView`, `ItemsRepeater`, and an exact `ContentControl`. Do not infer support for arbitrary ContentControl subclasses from that exact-type check.
+
+- Multiline input uses TextBox with the app's existing multiline configuration.
+- Image button is a composition inside a supported Button.
+- Put text inside a supported Border; the effect does not trace glyphs.
+- Viewports and complete groups receive a rectangular outline, not an outline around every child.
+- Switches, checkboxes, radio buttons, sliders, steppers and progress/loading indicators are outside direct supported integration. They may remain inside a decorated group.
+- WebViews, maps, cameras, media players, arbitrary silhouettes and per-corner radii are outside scope.
+
+The target needs a Grid ancestor **within the same scrolling region**. For a ScrollViewer's viewport, a Grid outside the viewport may host it; a child inside its scrolling content needs a Grid inside that content. Apply the same principle to lists and FlipView. For recycled rows, use a Grid in the DataTemplate, bind `IsEnabled`/`IsActive` to row data and check reused items, including undecorated ones.
+
+`CornerRadius=-1` infers a uniform radius from Border/Control or a Rectangle with equal RadiusX/RadiusY. Otherwise it falls back to square corners. An explicit effect radius controls only the light. It neither rounds the image nor clips the app's content. Use an existing uniform clip/Border when needed and agreed to by the developer.
+
+## Attached property defaults (24)
+
+These are preview.8 defaults. Lengths use logical units; durations use seconds. `IsEnabled` is false until the app opts in.
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| IsEnabled | false | Attach/remove the effect. |
+| IsActive | true | App-owned visibility; editing feedback may still show the outline. |
+| IsAnimating | true | Animate the visible effect; focus and reduced motion can pause it. |
+| CornerRadius | -1 | Infer uniform corners; 0 is square. |
+| Palette | Spectrum | Built-in gradient preset. |
+| Colors | null/empty | Custom ObservableCollection of Windows.UI.Color; nonempty overrides Palette. |
+| Duration | 2.6 | Seconds per lap. |
+| LengthRatio | 0.47 | Lit fraction of perimeter, 0 to 1; 1 is full perimeter. |
+| LineEnabled | true | Show contour line. |
+| LineWidth | 1 | Contour width. |
+| LineOpacity | 0.55 | Resting line opacity, 0 to 1. |
+| InnerGlowEnabled | true | Show inward glow. |
+| InnerGlowSize | 16 | Inward depth. |
+| InnerGlowOpacity | 0.55 | Inward opacity, 0 to 1. |
+| OuterGlowEnabled | true | Show outward glow. |
+| OuterGlowSize | 4 | Outward depth. |
+| OuterGlowOpacity | 0.16 | Outward opacity, 0 to 1. |
+| PulseAmount | 0 | Breathing intensity, 0 to 1; 0 disables breathing. |
+| PulseDuration | 4.8 | Seconds per breathing cycle. |
+| GlowPadding | 8 | Extra drawing bounds; not layout padding. |
+| FocusFeedbackEnabled | true | Enable editing emphasis. |
+| FocusLineWidth | 1.5 | Minimum editing outline width. |
+| PressFeedbackEnabled | true | Brighten supported pressed buttons. |
+| IsEditing | false | App-managed editing/open state. |
+
+Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite. Marketing/demo colors are custom Colors, not a change to Spectrum.
+
+## Custom colors
+
+For a target named `BeamTarget`, call this **after InitializeComponent()**, on the UI thread. Use the existing target name in a consumer app.
+
+```csharp
+DotMotion.Effects.BorderBeam.SetColors(BeamTarget,
+    new System.Collections.ObjectModel.ObservableCollection<Windows.UI.Color>
+    {
+        Windows.UI.Color.FromArgb(255, 71, 212, 237),
+        Windows.UI.Color.FromArgb(255, 78, 138, 225),
+        Windows.UI.Color.FromArgb(255, 158, 114, 244),
+        Windows.UI.Color.FromArgb(255, 228, 104, 176),
+        Windows.UI.Color.FromArgb(255, 244, 135, 131),
+        Windows.UI.Color.FromArgb(255, 233, 188, 118),
+    });
+```
+
+This is the custom Unlock Spectrum demo gradient. One or more colors are allowed; these six stops are an example. Bind Colors to a compatible observable collection if appropriate. Clearing it or calling `SetColors(BeamTarget, null)` restores Palette. Do not emit ellipses in generated color code.
+
+## Appearance and app-owned state
 
 Keep defaults unless the user asks for changes. Use `Colors` for an arbitrary nonempty collection of `Windows.UI.Color`; it overrides `Palette`. An empty/null collection restores the preset. Update collections on the UI thread. Do not assume the demo's Unlock Spectrum colors are the built-in Spectrum palette.
 
@@ -33,10 +130,46 @@ Use `IsActive` for app-owned visibility/loading and `IsAnimating` for paused mot
 
 Supported inputs observe focus or picker-open state; `IsEditing` supports an app-managed editor/picker. Focus uses a static full outline with a minimum `FocusLineWidth`; buttons can brighten while pressed. BorderBeam does not create business selection state or replace an existing command. Preserve native interaction and app-owned Selected state.
 
-Uno has no `RemoveNativeBorder` or `InputHorizontalPadding` properties. Keep native field styles by default. If a single outline or different inset is requested, adjust that field's Uno style/resources locally as shown in the reference, without globally restyling unrelated fields.
+Uno has no `RemoveNativeBorder` or `InputHorizontalPadding` properties. Keep native field styles by default. If a single outline or different inset is requested, adjust that field's Uno style/resources locally as shown in the optional TextBox example below, without globally restyling unrelated fields.
 
-## Verify and report
+For inner glow only, add these properties to the existing target:
 
-Restore/build the actual consuming app using its existing toolchain. Verify the resolved Uno package version and absence of accidentally added MAUI connectors. Where runtime access is available, check alignment, corners, press, editing, scroll/recycling, Active/Motion, resume and reduced motion for the changed controls.
+```xml
+dotmotion:BorderBeam.LineEnabled="False"
+dotmotion:BorderBeam.OuterGlowEnabled="False"
+dotmotion:BorderBeam.InnerGlowEnabled="True"
+```
 
-Report changed setup/XAML, package version, completed checks and untested platforms. A valid skill or successful build is not a physical-device validation or a performance measurement.
+For a longer beam, use `LengthRatio="1"`; for breathing, set PulseAmount above zero. PulseAmount and PulseDuration control breathing of the glow, independently of Duration (rotation). Properties not requested keep their defaults.
+
+A loading binding can use `dotmotion:BorderBeam.IsActive="{Binding IsLoading}"`. An app-managed picker can use `dotmotion:BorderBeam.IsEditing="{Binding IsPickerOpen}"`. Do not invent the app's binding source or replace existing events/commands.
+
+## Optional single-outline TextBox
+
+Only when requested, locally remove the field's own normal/focused border. Merge these resources with existing ones rather than replacing them:
+
+```xml
+<TextBox BorderThickness="0"
+         dotmotion:BorderBeam.IsEnabled="True">
+    <TextBox.Resources>
+        <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+    </TextBox.Resources>
+</TextBox>
+```
+
+This changes native styling intentionally; BorderBeam alone does not do it. Configure input Padding with Uno styles if asked. There is no Uno RemoveNativeBorder or InputHorizontalPadding attached property.
+
+## Troubleshooting and validation
+
+- Missing light: check IsEnabled, active/editing state, nonzero bounds, visible layers/length, Grid host within the scroll region and Skia renderer.
+- Clipped outer glow: inspect ancestor clipping and drawing room. Increasing GlowPadding does not reserve layout space.
+- Radius mismatch: compare existing uniform native corners/clip with the effect radius. Explicitly exporting CornerRadius must not rewrite the native control's shape.
+- Still light: check IsAnimating, focus/IsEditing and system motion preference before reporting a rendering failure.
+- Double frame: native template border and effect are independent; use a local opt-in style change if the developer wants one outline.
+- Keep package restore/build results separate from runtime, hardware and performance claims. Check actual pointer/editing/scroll behavior in the consuming app where possible.
+
+## Remove and report
+
+Set the attached IsEnabled to false or remove the attached properties without replacing the target. Remove the package only when no other effect usage needs it; preserve the app's Uno/Skia dependencies.
+
+Report changed setup/XAML, exact package version, completed checks and untested platforms. A valid skill or successful build is not a physical-device validation or a performance measurement. Desktop and WebAssembly remain outside this release's validated scope.
