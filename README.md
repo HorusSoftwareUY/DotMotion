@@ -77,7 +77,9 @@ For previous device checks, see the [private preview validation](docs/validation
 - [MAUI and DrawnUI](skills/dotmotion-borderbeam-maui/SKILL.md): choose and register one MAUI connector and apply BorderBeam to existing native or supported drawn controls.
 - [Uno Platform](skills/dotmotion-borderbeam-uno/SKILL.md): integrate the Uno package, reuse a suitable Grid host and customize appearance without changing the app's styles.
 
-For Codex, copy the entire selected skill folder into your project's `.agents/skills/` directory, then open a new session. The Markdown instructions and references can also be provided to another compatible AI coding assistant; `agents/openai.yaml` is optional Codex UI metadata.
+Each platform has one self-contained `SKILL.md`; there are no companion Markdown references to download. The MAUI file covers both SkiaSharp and DrawnUI, including native MAUI views and supported nodes in an existing DrawnUI Canvas. The Uno file covers the Uno package independently.
+
+Download the selected `SKILL.md` and provide it as context to a compatible AI coding assistant. To install it in a project-local skill folder, keep the filename `SKILL.md`, for example `.agents/skills/dotmotion-borderbeam-maui/SKILL.md` or `.agents/skills/dotmotion-borderbeam-uno/SKILL.md`, according to the assistant's discovery rules. `agents/openai.yaml` is optional UI metadata; neither file depends on it. SkiaSharp and DrawnUI download options on a website can both point to the same MAUI skill.
 
 ## License
 
