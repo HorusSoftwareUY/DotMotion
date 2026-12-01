@@ -5,12 +5,27 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the five packages to NuGet.org (main only). Leave unchecked to build and pack only."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# Serialize release-capable runs so a manual run and an automatic push cannot
+# publish the same release concurrently. Never cancel a partially published run.
+concurrency:
+  group: borderbeam-nuget-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      tag: ${{ steps.release.outputs.tag }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
     runs-on: macos-26
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
@@ -25,6 +40,8 @@ jobs:
           java -version
           test -f "$ANDROID_HOME/platforms/android-36/android.jar"
           dotnet workload install maui
+      - name: Check publication tooling
+        run: python3 -m unittest discover -s tests/PublishingChecks -v
       - name: Run checks
         run: |
           for project in DotMotionChecks DrawnUIHandlerChecks OverlayLayoutChecks PainterChecks; do
@@ -34,8 +51,91 @@ jobs:
         run: |
           python3 tools/build_dotmotion_private.py --package-only
           dotnet pack src/DotMotion.BorderBeam.Uno -c Release -o artifacts/packages
+      - name: Validate release packages
+        id: release
+        run: python3 tools/prepare_nuget_release.py --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: borderbeam-preview-nugets
-          path: artifacts/packages/*.nupkg
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/release-manifest.json
+            artifacts/packages/SHA256SUMS.txt
+            artifacts/packages/RELEASE-NOTES.md
           if-no-files-found: error
+      # The event and inputs enter the shell as environment values, not code.
+      # PRs and non-main manual runs can build but cannot publish.
+      - name: Resolve publish decision
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          MANUAL_PUBLISH: ${{ inputs.publish }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+        run: |
+          PUBLISH=false
+          AUTO_PUBLISH=$(printf '%s' "$AUTO_PUBLISH" | tr '[:upper:]' '[:lower:]')
+          if [ "$REF" = "refs/heads/main" ]; then
+            if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$MANUAL_PUBLISH" = "true" ]; then
+              PUBLISH=true
+            elif [ "$EVENT_NAME" = "push" ] && [ "$AUTO_PUBLISH" = "true" ]; then
+              PUBLISH=true
+            fi
+          fi
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "Publishing: $PUBLISH"
+
+  # Only this main-only job can mint the short-lived NuGet publishing key.
+  # It consumes the exact packages that passed the read-only verification job.
+  publish:
+    needs: verify
+    if: >-
+      needs.verify.outputs.publish == 'true' &&
+      github.repository == 'HorusSoftwareUY/DotMotion' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Download verified packages
+        uses: actions/download-artifact@v4
+        with:
+          name: borderbeam-preview-nugets
+          path: artifacts/packages
+      - name: Check downloaded package hashes
+        working-directory: artifacts/packages
+        run: sha256sum --check SHA256SUMS.txt
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish to NuGet.org
+        env:
+          NUGET_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          # Publish Core first, then connectors, then MAUI and Uno effects.
+          jq -r '.packages[].file' artifacts/packages/release-manifest.json |
+          while IFS= read -r package; do
+            dotnet nuget push "artifacts/packages/$package" \
+              --source "https://api.nuget.org/v3/index.json" \
+              --api-key "$NUGET_KEY" --skip-duplicate
+          done
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.verify.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: BorderBeam ${{ needs.verify.outputs.tag }}
+          body_path: artifacts/packages/RELEASE-NOTES.md
+          draft: false
+          prerelease: ${{ needs.verify.outputs.prerelease == 'true' }}
+          files: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/release-manifest.json
+            artifacts/packages/SHA256SUMS.txt
