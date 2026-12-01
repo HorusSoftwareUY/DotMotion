@@ -5,7 +5,7 @@ Add an animated gradient around existing Uno Platform controls on iOS and Androi
 Add this package reference to your Uno app. The app uses its existing Skia renderer.
 
 ```xml
-<PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.8]" />
+<PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[1.0.0]" />
 ```
 
 Declare `xmlns:dotmotion="using:DotMotion.Effects"` on your XAML page and apply the effect to an existing control that is inside a `Grid` in the same scrolling region.

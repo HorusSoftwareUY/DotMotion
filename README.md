@@ -6,10 +6,12 @@ By Horus Studio.
 
 | App | BorderBeam package | Rendering |
 | --- | --- | --- |
-| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `0.1.0-preview.20` | Choose the SkiaSharp or DrawnUI connector. |
-| Uno Platform for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `0.1.0-preview.8` | Uses the Uno Skia renderer. |
+| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `1.0.0` | Choose the SkiaSharp or DrawnUI connector. |
+| Uno Platform for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `1.0.0` | Uses the Uno Skia renderer. |
 
-[Quickstart](QUICKSTART.md) · [Private preview validation](docs/validation.md)
+[Quickstart](QUICKSTART.md) · [Validation history](docs/validation.md)
+
+Release candidate: package metadata and examples target 1.0.0. Public availability is not confirmed until publication and NuGet.org installation checks finish.
 
 ## First effect
 
