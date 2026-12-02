@@ -62,7 +62,10 @@ def push(path):
     request = urllib.request.Request(PUBLISH, data=body, method='PUT', headers={
         'Content-Type': f'multipart/form-data; boundary={boundary}',
         'X-NuGet-ApiKey': key,
-        'User-Agent': 'DotMotion-release-publisher',
+        # Required by nuget.org for third-party publishing clients.
+        # https://learn.microsoft.com/en-us/nuget/api/nuget-protocols
+        'X-NuGet-Protocol-Version': '4.1.0',
+        'User-Agent': 'DotMotion-release-publisher/1.0',
     })
     try:
         with urllib.request.urlopen(request, timeout=120) as response:

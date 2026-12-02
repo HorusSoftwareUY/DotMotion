@@ -204,6 +204,7 @@ class PublishOutcomeChecks(PackageFixtures, unittest.TestCase):
             self.assertEqual(request.get_method(), 'PUT')
             self.assertEqual(request.full_url, publisher.PUBLISH)
             self.assertEqual(request.get_header('X-nuget-apikey'), 'test-only')
+            self.assertEqual(request.get_header('X-nuget-protocol-version'), '4.1.0')
             self.assertIn(path.read_bytes(), request.data)
             self.assertIn('multipart/form-data', request.get_header('Content-type'))
 
