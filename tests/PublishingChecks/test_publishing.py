@@ -2,6 +2,11 @@
 from pathlib import Path
 import importlib.util
 import os
+import io
+import json
+import sys
+from unittest.mock import patch
+import urllib.error
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('release', ROOT / 'tools/prepare_nuget_release.py')
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
+sys.path.insert(0, str(ROOT / 'tools'))
+import publish_nuget_release as publisher
 
 
 class PublishGateChecks(unittest.TestCase):
@@ -46,7 +53,8 @@ class PublishGateChecks(unittest.TestCase):
                 self.assertEqual(self.decide(event, ref, 'true', 'true'), 'publish=false')
 
 
-class ReleasePackageChecks(unittest.TestCase):
+class PackageFixtures:
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -66,6 +74,8 @@ class ReleasePackageChecks(unittest.TestCase):
     def prepare(self, maui='0.1.0-preview.20', uno='0.1.0-preview.8'):
         return release.prepare(self.folder, maui, uno)
 
+
+class ReleasePackageChecks(PackageFixtures, unittest.TestCase):
     def test_exact_package_set_order_and_prerelease(self):
         result = self.prepare()
         self.assertTrue(result['prerelease'])
@@ -110,6 +120,77 @@ class ReleasePackageChecks(unittest.TestCase):
     def test_invalid_version_is_rejected(self):
         with self.assertRaises(ValueError):
             self.prepare(maui='1.0.0\nanything')
+
+
+class PublishOutcomeChecks(PackageFixtures, unittest.TestCase):
+    # Reuse the real five-package fixtures and manifest validator.
+    def setUp(self):
+        super().setUp()
+        self.manifest = self.prepare()
+        (self.folder / 'release-manifest.json').write_text(json.dumps(self.manifest))
+        self.packages = self.manifest['packages']
+        self.local = {p['id']: (self.folder / p['file']).read_bytes() for p in self.packages}
+
+    def test_conflict_is_not_suppressed(self):
+        calls = []
+        def reject(path):
+            calls.append(path.name)
+            raise subprocess.CalledProcessError(1, ['dotnet', 'nuget', 'push'])
+        with self.assertRaises(subprocess.CalledProcessError):
+            publisher.publish(self.folder, fetch=lambda p: None, send=reject)
+        self.assertEqual(calls, [self.packages[0]['file']])
+
+    def test_existing_matching_packages_are_not_pushed(self):
+        publisher.publish(self.folder, fetch=lambda p: self.local[p['id']],
+                          send=lambda p: self.fail('Existing package must not be uploaded'))
+
+    def test_different_existing_payload_stops_before_any_upload(self):
+        with self.assertRaisesRegex(ValueError, 'different payload'):
+            publisher.publish(self.folder, fetch=lambda p: self.local[self.packages[-1]['id']],
+                              send=lambda p: self.fail('Must fail before upload'))
+
+    def test_accepted_upload_waits_for_actual_public_download(self):
+        counts, sent, sleeps = {}, [], []
+        def fetch(p):
+            counts[p['id']] = counts.get(p['id'], 0) + 1
+            return self.local[p['id']] if counts[p['id']] >= 3 else None
+        publisher.publish(self.folder, fetch=fetch, send=lambda p: sent.append(p.name),
+                          sleep=sleeps.append, clock=lambda: 0)
+        self.assertEqual(sent, [p['file'] for p in self.packages])
+        self.assertEqual(sleeps, [15])
+
+    def test_unavailable_packages_do_not_report_success(self):
+        with self.assertRaisesRegex(TimeoutError, 'public availability not confirmed'):
+            publisher.publish(self.folder, fetch=lambda p: None, send=lambda p: None, timeout=0)
+
+    def test_server_errors_are_not_treated_as_missing_packages(self):
+        def unavailable(p):
+            raise urllib.error.HTTPError('https://api.nuget.org', 503, 'Unavailable', {}, None)
+        with self.assertRaises(urllib.error.HTTPError):
+            publisher.publish(self.folder, fetch=unavailable,
+                              send=lambda p: self.fail('Must not upload on network errors'))
+
+    def test_changed_artifact_is_rejected_before_network(self):
+        path = self.folder / self.packages[0]['file']
+        with zipfile.ZipFile(path, 'a') as archive:
+            archive.writestr('unexpected.txt', 'changed')
+        with self.assertRaisesRegex(ValueError, 'manifest'):
+            publisher.publish(self.folder, fetch=lambda p: self.fail('Must validate first'))
+
+    def test_repository_signature_is_ignored_but_payload_is_checked(self):
+        data = io.BytesIO(self.local[self.packages[0]['id']])
+        with zipfile.ZipFile(data, 'a') as archive:
+            archive.writestr('.signature.p7s', b'repository signature')
+        publisher.assert_same(self.packages[0], self.local[self.packages[0]['id']], data.getvalue())
+
+    def test_push_keeps_key_out_of_arguments_and_preserves_errors(self):
+        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.subprocess, 'run') as run:
+            publisher.push(Path('example.nupkg'))
+            args = run.call_args.args[0]
+            self.assertNotIn('--skip-duplicate', args)
+            self.assertNotIn('--api-key', args)
+            self.assertNotIn('test-only', args)
+            self.assertTrue(run.call_args.kwargs['check'])
 
 
 if __name__ == '__main__':

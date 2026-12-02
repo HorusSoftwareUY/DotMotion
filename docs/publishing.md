@@ -38,7 +38,7 @@ The workflow publishes exactly these five packages, not Buttons or other experim
 
 The four MAUI packages share the version in `DotMotion.Build.props`. Uno uses the version in `src/DotMotion.BorderBeam.Uno/DotMotion.BorderBeam.Uno.csproj`; it can have a different version. The workflow validates package IDs, versions, filenames and the presence of both mobile target assemblies. It generates a release manifest and SHA256 checksums, and uploads the exact checked packages even on dry runs.
 
-Current source versions remain MAUI `0.1.0-preview.20` and Uno `0.1.0-preview.8`. This workflow does not turn them into stable versions. Before a stable launch, update the intended versions, matching DotMotion dependency references, quickstart and integration examples in a reviewed PR. NuGet package versions cannot be overwritten; increment the relevant version for changed package contents.
+Current source versions are aligned to the reviewed `1.0.0` candidate for all five packages. This does not establish that NuGet.org has accepted or indexed them. NuGet package versions cannot be overwritten; increment the relevant version for changed package contents.
 
 ## Manual publication
 
@@ -56,12 +56,18 @@ With AUTO_PUBLISH=true, a push to main runs verification and, if it succeeds, pu
 
 ## Publication, GitHub release and retry
 
-The publishing job has the write/OIDC permissions; the verification job stays read-only. It runs only in HorusSoftwareUY/DotMotion on main for push/manual events. It downloads the checked artifacts and verifies their hashes; it does not build PR code or run the consuming apps.
+The publishing job has the write/OIDC permissions; the verification job stays read-only. It runs only in HorusSoftwareUY/DotMotion on main for push/manual events. It downloads the checked artifacts and verifies their hashes; it checks out the tested main-branch source for the publishing helper; it does not rebuild packages, execute PR code or run consuming apps.
 
-Core is pushed first, then connectors, then the MAUI and Uno effect packages. Only after all pushes succeed does the workflow create/update a GitHub release at the tested source commit, attach the five packages, manifest and checksums, and link their NuGet pages. The tag is `borderbeam-maui-<MAUI_VERSION>-uno-<UNO_VERSION>`. If either version contains a prerelease suffix, the GitHub release is marked prerelease. A GitHub tag/release is an output here, not a third publication trigger.
+Before uploading, the publishing helper revalidates the manifest and compares any publicly downloadable existing packages against the local payload, ignoring only ZIP metadata and the repository signature. A mismatch stops publication. Missing packages are pushed in order: Core, connectors, then MAUI and Uno effects. Pushes do not use `--skip-duplicate`: an HTTP 409 can also mean a reserved-prefix conflict and must remain a visible error. After uploads, the helper waits up to 15 minutes for all five public downloads and verifies their payloads. Only after public availability is confirmed does the workflow create/update a GitHub release at the tested source commit, attach the five packages, manifest and checksums, and link their NuGet pages. The tag is `borderbeam-maui-<MAUI_VERSION>-uno-<UNO_VERSION>`. If either version contains a prerelease suffix, the GitHub release is marked prerelease. A GitHub tag/release is an output here, not a third publication trigger.
 
-NuGet publication of five packages is sequential, not atomic. Some packages may already be public if a later push fails. Inspect the NuGet versions before retrying. Rerun the failed workflow at the same source revision to finish missing packages; `--skip-duplicate` skips existing versions and does not replace them. Do not rebuild changed package contents under an already distributed version. Main-branch runs are serialized and are not canceled mid-publication by newer runs.
+NuGet publication of five packages is sequential, not atomic. Some packages may already be public if a later push fails. Inspect the NuGet versions before retrying. Rerun the failed workflow at the same source revision to finish missing packages; only publicly downloadable packages with matching payloads are skipped. If a package is still validating, wait for NuGet to finish before retrying. Do not rebuild changed package contents under an already distributed version. Main-branch runs are serialized and are not canceled mid-publication by newer runs.
 
 ## Validation boundaries
 
 Offline tests cover the publication gate (manual, automatic, PR and non-main cases) and rejection of incomplete, unrelated or mismatched package sets. Existing runtime/source checks and mobile packaging still run in CI. A successful dry run does not test NuGet identity, ownership or public installation; those require the authorized real publication and subsequent restore checks.
+
+## First-publication incident (2 December 2026)
+
+Run [46890850891](https://github.com/HorusSoftwareUY/DotMotion/actions/runs/46890850891) authenticated successfully, but every push returned HTTP 409. The former `--skip-duplicate` option converted those responses into successful exits, so the workflow created a GitHub release without confirming package availability. All five public package endpoints returned 404 during the investigation; none appeared in the authenticated owner's package list. A green run or an attached GitHub release is therefore not evidence of NuGet availability.
+
+The original response bodies were hidden by the duplicate handling, so the precise NuGet rejection is not yet confirmed. NuGet also returns 409 for reserved-prefix permissions; this is a possible cause, not a verified diagnosis. The current account is an administrator of HorusStudio and the Trusted Publishing policy targets that organization. The next explicitly authorized publication should preserve NuGet's full error if the conflict persists. Keep version 1.0.0 and AUTO_PUBLISH=false while investigating; do not rotate keys, change package IDs, or bump the version to bypass a permissions problem.

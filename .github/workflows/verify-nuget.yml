@@ -99,9 +99,12 @@ jobs:
       contents: write
       id-token: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '10.0.3xx'
       - name: Download verified packages
         uses: actions/download-artifact@v4
         with:
@@ -116,16 +119,10 @@ jobs:
         with:
           user: ${{ secrets.NUGET_USER }}
       - name: Publish to NuGet.org
+        timeout-minutes: 25
         env:
-          NUGET_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: |
-          # Publish Core first, then connectors, then MAUI and Uno effects.
-          jq -r '.packages[].file' artifacts/packages/release-manifest.json |
-          while IFS= read -r package; do
-            dotnet nuget push "artifacts/packages/$package" \
-              --source "https://api.nuget.org/v3/index.json" \
-              --api-key "$NUGET_KEY" --skip-duplicate
-          done
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: python3 tools/publish_nuget_release.py
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
