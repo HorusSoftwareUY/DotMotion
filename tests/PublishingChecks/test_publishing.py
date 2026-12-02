@@ -183,36 +183,37 @@ class PublishOutcomeChecks(PackageFixtures, unittest.TestCase):
             archive.writestr('.signature.p7s', b'repository signature')
         publisher.assert_same(self.packages[0], self.local[self.packages[0]['id']], data.getvalue())
 
-    def test_upload_preserves_nuget_error_body_and_redacts_key(self):
-        error = urllib.error.HTTPError(publisher.PUBLISH, 409, 'Conflict', {},
-                                      io.BytesIO(b'This package ID has been reserved. test-only'))
-        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.urllib.request, 'urlopen', side_effect=error) as opened:
-            with self.assertRaisesRegex(RuntimeError, 'HTTP 409: This package ID has been reserved') as result:
-                publisher.push(self.folder / self.packages[0]['file'])
-            self.assertNotIn('test-only', str(result.exception))
-            self.assertIn('[redacted]', str(result.exception))
-            self.assertEqual(opened.call_count, 1)
-
-    def test_upload_uses_documented_multipart_protocol(self):
-        from unittest.mock import MagicMock
-        response = MagicMock()
-        response.__enter__.return_value.status = 201
-        path = self.folder / self.packages[0]['file']
-        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.urllib.request, 'urlopen', return_value=response) as opened:
+    def test_official_client_keeps_key_out_of_arguments(self):
+        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.subprocess, 'run') as run:
+            path = self.folder / self.packages[0]['file']
             publisher.push(path)
-            request = opened.call_args.args[0]
-            self.assertEqual(request.get_method(), 'PUT')
-            self.assertEqual(request.full_url, publisher.PUBLISH)
-            self.assertEqual(request.get_header('X-nuget-apikey'), 'test-only')
-            self.assertEqual(request.get_header('X-nuget-protocol-version'), '4.1.0')
-            self.assertIn(path.read_bytes(), request.data)
-            self.assertIn('multipart/form-data', request.get_header('Content-type'))
+            args = run.call_args.args[0]
+            self.assertEqual(args[:4], ['dotnet', 'nuget', 'push', str(path)])
+            self.assertEqual(args[args.index('--source') + 1], 'https://api.nuget.org/v3/index.json')
+            self.assertNotIn('--skip-duplicate', args)
+            self.assertNotIn('--api-key', args)
+            self.assertNotIn('test-only', args)
+            self.assertTrue(run.call_args.kwargs['check'])
+
+    def test_official_client_failure_is_not_suppressed(self):
+        rejection = subprocess.CalledProcessError(1, ['dotnet', 'nuget', 'push'])
+        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.subprocess, 'run', side_effect=rejection) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                publisher.push(self.folder / self.packages[0]['file'])
+            self.assertEqual(run.call_count, 1)
 
     def test_upload_refuses_missing_key(self):
-        with patch.dict(os.environ, {'NUGET_API_KEY': ''}), patch.object(publisher.urllib.request, 'urlopen') as opened:
+        with patch.dict(os.environ, {'NUGET_API_KEY': ''}), patch.object(publisher.subprocess, 'run') as run:
             with self.assertRaisesRegex(ValueError, 'required'):
                 publisher.push(self.folder / self.packages[0]['file'])
-            opened.assert_not_called()
+            run.assert_not_called()
+
+    def test_publishing_sdk_matches_global_json(self):
+        workflow = (ROOT / '.github/workflows/verify-nuget.yml').read_text()
+        publishing_job = workflow.split('\n  publish:\n', 1)[1]
+        self.assertIn('global-json-file: global.json', publishing_job)
+        sdk = json.loads((ROOT / 'global.json').read_text())['sdk']['version']
+        self.assertGreaterEqual(tuple(map(int, sdk.split('.'))), (10, 0, 300))
 
 
 if __name__ == '__main__':

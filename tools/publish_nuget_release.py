@@ -5,7 +5,7 @@ import argparse
 import hashlib
 import json
 import os
-import uuid
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -13,7 +13,7 @@ import zipfile
 
 from prepare_nuget_release import prepare
 
-PUBLISH = 'https://www.nuget.org/api/v2/package'
+FEED = 'https://api.nuget.org/v3/index.json'
 CONTENT = 'https://api.nuget.org/v3-flatcontainer'
 
 
@@ -48,32 +48,14 @@ def assert_same(package, local, remote):
 
 
 def push(path):
-    key = os.environ.get('NUGET_API_KEY')
-    if not key:
+    if not os.environ.get('NUGET_API_KEY'):
         raise ValueError('NUGET_API_KEY is required to publish.')
-    # Use NuGet's documented PackagePublish protocol directly so the response
-    # body survives a rejection. The CLI can discard that body even without
-    # --skip-duplicate. Never retry an upload automatically or log the key.
-    boundary = 'DotMotion' + uuid.uuid4().hex
-    body = (f'--{boundary}\r\n'
-            'Content-Disposition: form-data; name="package"; filename="package.nupkg"\r\n'
-            'Content-Type: application/octet-stream\r\n\r\n').encode()
-    body += path.read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
-    request = urllib.request.Request(PUBLISH, data=body, method='PUT', headers={
-        'Content-Type': f'multipart/form-data; boundary={boundary}',
-        'X-NuGet-ApiKey': key,
-        # Required by nuget.org for third-party publishing clients.
-        # https://learn.microsoft.com/en-us/nuget/api/nuget-protocols
-        'X-NuGet-Protocol-Version': '4.1.0',
-        'User-Agent': 'DotMotion-release-publisher/1.0',
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            if response.status not in (201, 202):
-                raise RuntimeError(f'Unexpected NuGet upload status: {response.status}')
-    except urllib.error.HTTPError as error:
-        detail = error.read(16384).decode('utf-8', errors='replace').replace(key, '[redacted]')
-        raise RuntimeError(f'NuGet rejected {path.name}: HTTP {error.code}: {detail}') from None
+    # Match Skeleton's official NuGet client, which owns the upload protocol.
+    # SDK 10.0.301 reads the temporary key from the environment; never put it
+    # in process arguments. Fail on every conflict, including reserved IDs.
+    # NuGet CLI may report only the HTTP status, not the server response body.
+    subprocess.run(['dotnet', 'nuget', 'push', str(path), '--source', FEED,
+                    '--force-english-output', '--no-symbols'], check=True)
 
 
 def publish(folder, *, fetch=download, send=push, sleep=time.sleep,
