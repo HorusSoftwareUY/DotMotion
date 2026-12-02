@@ -17,6 +17,7 @@
     <PackageReleaseNotes>First stable release. BorderBeam for existing .NET MAUI controls, with a choice of SkiaSharp or DrawnUI rendering. Includes supported drawn controls, custom gradients, independent line/inner/outer glow, motion and interaction feedback. Mobile scope: iOS and Android.</PackageReleaseNotes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>borderbeam-icon.png</PackageIcon>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
   </PropertyGroup>
@@ -24,5 +25,6 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.80" />
     <None Include="README.md" Pack="true" PackagePath="/" />
     <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)assets/borderbeam-icon.png" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

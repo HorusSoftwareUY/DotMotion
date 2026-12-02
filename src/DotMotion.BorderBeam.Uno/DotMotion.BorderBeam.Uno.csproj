@@ -15,6 +15,7 @@
     <PackageTags>dotmotion;uno;animation;borderbeam;gradient;glow;ios;android;horus</PackageTags>
     <PackageReleaseNotes>First stable release. BorderBeam attached properties for supported Uno Platform controls using the Skia renderer on iOS and Android. Includes custom gradients, independent line/inner/outer glow, motion and interaction feedback.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>borderbeam-icon.png</PackageIcon>
     <DotMotionSharedSource Condition="'$(DotMotionSharedSource)' == ''">../DotMotion.BorderBeam.Maui</DotMotionSharedSource>
   </PropertyGroup>
 
@@ -28,6 +29,7 @@
     <PackageReference Include="Uno.WinUI.Runtime.Skia.AppleUIKit" Version="6.7.359"
                       IncludeAssets="build" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0-ios'" />
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/borderbeam-icon.png" Pack="true" PackagePath="/" />
   </ItemGroup>
 
   <ItemGroup>
