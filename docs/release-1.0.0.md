@@ -1,6 +1,6 @@
 # BorderBeam 1.0.0 release checklist
 
-Status: preparing the first stable release; nothing published by this change. Scope is MAUI/SkiaSharp, MAUI/DrawnUI and Uno on iOS and Android. Buttons, desktop and WebAssembly are excluded.
+Status: preparing the first stable release; nothing published by this change. Scope is MAUI/SkiaSharp, MAUI/DrawnUI and Uno on iOS and Android. Applying BorderBeam to supported button controls is included. The separate DotMotion Buttons animation library, desktop and WebAssembly are excluded.
 
 ## Reviewed decisions
 
