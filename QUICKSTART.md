@@ -1,6 +1,6 @@
 # BorderBeam Quickstart
 
-Choose [.NET MAUI](#net-maui) or [Uno Platform](#uno-platform). The package references below pin MAUI preview.20 and Uno preview.8. See [shared customization](#customize-borderbeam-on-maui-and-uno) after installation. For this private preview, add the folder containing the supplied `.nupkg` files as a local source in your app’s `NuGet.Config`. Keep NuGet.org available for dependencies.
+Choose [.NET MAUI](#net-maui) or [Uno Platform](#uno-platform). The package references below pin the 1.0.0 release candidate for both platforms. See [shared customization](#customize-borderbeam-on-maui-and-uno) after installation. Before publication, add the supplied candidate `.nupkg` folder as a local source in your app’s `NuGet.Config`, keeping NuGet.org for dependencies. After 1.0.0 is published and indexed, install from NuGet.org without that local source. Do not assume the candidate is already public.
 
 ## .NET MAUI
 
@@ -20,8 +20,8 @@ Choose one rendering connector. The example uses SkiaSharp. Use the same DotMoti
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[0.1.0-preview.20]" />
-    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[0.1.0-preview.20]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[1.0.0]" />
 </ItemGroup>
 ```
 
@@ -93,7 +93,7 @@ If you install the effect on a button or entry, keep its existing command or tex
 
 ## Uno Platform
 
-Start with a .NET 10 Uno app targeting iOS or Android and using the Skia renderer. This preview was tested with `Uno.Sdk` 6.7.45, Uno.WinUI 6.7.359, and SkiaSharp 3.119.2.
+Start with a .NET 10 Uno app targeting iOS or Android and using the Skia renderer. The preceding preview was tested with `Uno.Sdk` 6.7.45, Uno.WinUI 6.7.359, and SkiaSharp 3.119.2.
 
 ### 1. Add the package
 
@@ -101,7 +101,7 @@ Add the reference to your Uno app project. If your project uses central package 
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[0.1.0-preview.8]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[1.0.0]" />
 </ItemGroup>
 ```
 

@@ -41,7 +41,7 @@ Prefer attached properties to decorate an existing target. Use the optional wrap
 
 ## Packages and setup
 
-Reference baseline: MAUI preview.20. Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one connector at the same verified version. Core is transitive. The preview examples do not assert public availability on NuGet.org. For a private candidate, configure the supplied local feed alongside NuGet.org and keep the matching Core archive in the feed for transitive restore. For a published release, use the verified NuGet.org version. The mobile packages support iOS 15+ and Android API 23+.
+Reference baseline: MAUI 1.0.0 release candidate. Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one connector at the same verified version. Core is transitive. The candidate examples do not assert public availability on NuGet.org. Verify publication before selecting NuGet.org rather than a supplied local feed. For a private candidate, configure the supplied local feed alongside NuGet.org and keep the matching Core archive in the feed for transitive restore. For a published release, use the verified NuGet.org version. The mobile packages support iOS 15+ and Android API 23+.
 
 ```csharp
 using DotMotion;
@@ -52,16 +52,16 @@ builder.UseMauiApp<App>().UseDotMotionSkiaSharp();
 
 For existing UseDrawnUi setup, preserve it and pass initializeDrawnUI: false. Installing a connector without registering it produces an actionable error when the effect loads; registering two different DotMotion engines fails explicitly.
 
-Concrete private preview.20 references for the selected **SkiaSharp** path:
+Concrete 1.0.0 candidate references for the selected **SkiaSharp** path:
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[0.1.0-preview.20]" />
-    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[0.1.0-preview.20]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[1.0.0]" />
 </ItemGroup>
 ```
 
-For the **DrawnUI** path, replace only the connector reference with `HorusStudio.DotMotion.Maui.DrawnUI` at `[0.1.0-preview.20]`. Do not install both connectors. Import `DotMotion` in MauiProgram.cs and register after the existing UseMauiApp call and before Build(). Preserve existing DrawnUI options and initialization.
+For the **DrawnUI** path, replace only the connector reference with `HorusStudio.DotMotion.Maui.DrawnUI` at `[1.0.0]`. Do not install both connectors. Import `DotMotion` in MauiProgram.cs and register after the existing UseMauiApp call and before Build(). Preserve existing DrawnUI options and initialization.
 
 ## Attached properties: existing controls
 
@@ -125,7 +125,7 @@ Lengths use dp; durations use seconds. IsEnabled is false until opted in. These 
 
 Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite. Demo Unlock Spectrum is custom Colors, not the built-in Spectrum preset.
 
-The table above lists attached property defaults for preview.20. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
+The table above lists attached property defaults for the 1.0.0 candidate. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
 
 Colors is an instance-owned ObservableCollection of MAUI Color values; nonempty overrides Palette, clearing restores Palette. Edit UI collections on the UI thread. LengthRatio is 0–1, including a full seamless perimeter at 1. Layer flags are independent. GlowPadding in the attached API extends drawing space without changing the consumer's padding; parent clipping can still limit the halo. The wrapper reserves that space in its own layout.
 
@@ -183,7 +183,7 @@ Explicit effect CornerRadius wins; otherwise the adapter reads a supported unifo
 
 ## DrawnUI controls inside an existing Canvas
 
-The supported target list through preview.20 has 14 types: `SkiaShape`, `SkiaButton`, `SkiaEditor`, `SkiaImage`, `SkiaLayout`, `ContentLayout`, `SkiaGrid`, `SkiaStack`, `SkiaRow`, `SkiaWrap`, `SkiaLayer`, `SkiaScroll`, `SkiaCarousel`, `SkiaWheelPicker`.
+The supported target list for the 1.0.0 candidate has 14 types: `SkiaShape`, `SkiaButton`, `SkiaEditor`, `SkiaImage`, `SkiaLayout`, `ContentLayout`, `SkiaGrid`, `SkiaStack`, `SkiaRow`, `SkiaWrap`, `SkiaLayer`, `SkiaScroll`, `SkiaCarousel`, `SkiaWheelPicker`.
 
 ### Supported targets and engine
 
