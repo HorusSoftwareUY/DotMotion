@@ -7,11 +7,13 @@ description: Install, customize, or remove DotMotion BorderBeam on existing Uno 
 
 Self-contained integration instructions. No companion Markdown files are required. Apply the real NuGet to existing Uno controls; do not copy renderer sources or approximate the effect.
 
+Public skill URL: https://skills.horus.com.uy/dotmotion-borderbeam-uno
+
 ## Compatibility and scope
 
 Inspect the Uno project, target frameworks, renderer, package management and NuGet sources before editing. Install only `HorusStudio.DotMotion.BorderBeam.Uno`: Uno uses its existing Skia renderer, without DotMotion MAUI Core, a MAUI connector, DrawnUI, `MauiProgram` registration or a new `UseDotMotion...` call.
 
-Use the exact version requested or supplied. The examples below document the 1.0.0 release candidate, not an assertion of public availability. For a private kit, use its local feed and verify the package metadata. For a public release, verify that the requested version exists on NuGet.org before recommending its install command. Preserve existing sources and central package management. Do not publish a package as part of integration.
+The public stable baseline is **1.0.0**, available on NuGet.org. Use 1.0.0 unless the developer requests another verified version. Install from NuGet.org; no private ZIP, local feed or renderer source is needed. Preserve existing sources, package source mapping and central package management. Do not publish a package as part of integration.
 
 The documented scope is .NET 10 Uno with the Skia renderer on iOS and Android. Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2 are the tested baseline, not a promise for every later version. Do not apply the MAUI SkiaSharp 4.x requirement to Uno. Report dependency conflicts before changing unrelated pins or the toolchain. Preserve other target frameworks and discuss conditional integration when needed; desktop and WebAssembly are outside this release's validated scope.
 
@@ -19,7 +21,7 @@ Preserve existing dimensions, fonts, backgrounds, native corner radius, styles, 
 
 ## Package and installation
 
-Reference baseline: `HorusStudio.DotMotion.BorderBeam.Uno` **1.0.0** (release candidate), .NET 10, Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2. Verify against the requested package when using another version. iOS and Android with Uno's Skia renderer are in scope.
+Reference baseline: `HorusStudio.DotMotion.BorderBeam.Uno` **1.0.0**, public stable release, .NET 10, Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2. Verify against the requested package when using another version. iOS and Android with Uno's Skia renderer are in scope.
 
 In the app project (or put the version in `Directory.Packages.props` for central package management):
 
@@ -29,7 +31,13 @@ In the app project (or put the version in `Directory.Packages.props` for central
 </ItemGroup>
 ```
 
-For private testing, add the supplied package directory as a local source in the app's NuGet.Config, keeping existing dependency sources and respecting package source mapping. Do not assume this candidate is available on NuGet.org. No connector registration is required.
+Alternatively, run in the app project directory:
+
+```sh
+dotnet add package HorusStudio.DotMotion.BorderBeam.Uno --version 1.0.0 --source https://api.nuget.org/v3/index.json
+```
+
+Keep existing NuGet.Config sources and package source mapping; no local feed is required. No connector registration is required.
 
 ## Minimal integration
 
@@ -72,7 +80,7 @@ The target needs a Grid ancestor **within the same scrolling region**. For a Scr
 
 ## Attached property defaults (24)
 
-These are 1.0.0 candidate defaults. Lengths use logical units; durations use seconds. `IsEnabled` is false until the app opts in.
+These are version 1.0.0 defaults. Lengths use logical units; durations use seconds. `IsEnabled` is false until the app opts in.
 
 | Property | Default | Meaning |
 | --- | --- | --- |
