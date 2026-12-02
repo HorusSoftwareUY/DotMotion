@@ -81,6 +81,10 @@ Each platform has one self-contained `SKILL.md`; there are no companion Markdown
 
 Download the selected `SKILL.md` and provide it as context to a compatible AI coding assistant. To install it in a project-local skill folder, keep the filename `SKILL.md`, for example `.agents/skills/dotmotion-borderbeam-maui/SKILL.md` or `.agents/skills/dotmotion-borderbeam-uno/SKILL.md`, according to the assistant's discovery rules. `agents/openai.yaml` is optional UI metadata; neither file depends on it. SkiaSharp and DrawnUI download options on a website can both point to the same MAUI skill.
 
+## Publishing
+
+NuGet publication is opt-in: a manual run on main with the publish checkbox enabled, or a push to main when `AUTO_PUBLISH=true`. Otherwise CI only verifies and packs. See the [publication setup and release procedure](docs/publishing.md).
+
 ## License
 
 DotMotion BorderBeam is licensed under the [MIT License](LICENSE).
