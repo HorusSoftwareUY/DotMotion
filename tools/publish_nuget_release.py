@@ -5,7 +5,7 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
+import uuid
 import time
 import urllib.error
 import urllib.request
@@ -13,7 +13,7 @@ import zipfile
 
 from prepare_nuget_release import prepare
 
-FEED = 'https://api.nuget.org/v3/index.json'
+PUBLISH = 'https://www.nuget.org/api/v2/package'
 CONTENT = 'https://api.nuget.org/v3-flatcontainer'
 
 
@@ -48,11 +48,29 @@ def assert_same(package, local, remote):
 
 
 def push(path):
-    if not os.environ.get('NUGET_API_KEY'):
+    key = os.environ.get('NUGET_API_KEY')
+    if not key:
         raise ValueError('NUGET_API_KEY is required to publish.')
-    # SDK 10.0.300+ reads NUGET_API_KEY without putting it in process arguments.
-    # Do not use --skip-duplicate: 409 also covers reserved-prefix conflicts.
-    subprocess.run(['dotnet', 'nuget', 'push', str(path), '--source', FEED], check=True)
+    # Use NuGet's documented PackagePublish protocol directly so the response
+    # body survives a rejection. The CLI can discard that body even without
+    # --skip-duplicate. Never retry an upload automatically or log the key.
+    boundary = 'DotMotion' + uuid.uuid4().hex
+    body = (f'--{boundary}\r\n'
+            'Content-Disposition: form-data; name="package"; filename="package.nupkg"\r\n'
+            'Content-Type: application/octet-stream\r\n\r\n').encode()
+    body += path.read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
+    request = urllib.request.Request(PUBLISH, data=body, method='PUT', headers={
+        'Content-Type': f'multipart/form-data; boundary={boundary}',
+        'X-NuGet-ApiKey': key,
+        'User-Agent': 'DotMotion-release-publisher',
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            if response.status not in (201, 202):
+                raise RuntimeError(f'Unexpected NuGet upload status: {response.status}')
+    except urllib.error.HTTPError as error:
+        detail = error.read(16384).decode('utf-8', errors='replace').replace(key, '[redacted]')
+        raise RuntimeError(f'NuGet rejected {path.name}: HTTP {error.code}: {detail}') from None
 
 
 def publish(folder, *, fetch=download, send=push, sleep=time.sleep,

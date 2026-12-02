@@ -183,14 +183,35 @@ class PublishOutcomeChecks(PackageFixtures, unittest.TestCase):
             archive.writestr('.signature.p7s', b'repository signature')
         publisher.assert_same(self.packages[0], self.local[self.packages[0]['id']], data.getvalue())
 
-    def test_push_keeps_key_out_of_arguments_and_preserves_errors(self):
-        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.subprocess, 'run') as run:
-            publisher.push(Path('example.nupkg'))
-            args = run.call_args.args[0]
-            self.assertNotIn('--skip-duplicate', args)
-            self.assertNotIn('--api-key', args)
-            self.assertNotIn('test-only', args)
-            self.assertTrue(run.call_args.kwargs['check'])
+    def test_upload_preserves_nuget_error_body_and_redacts_key(self):
+        error = urllib.error.HTTPError(publisher.PUBLISH, 409, 'Conflict', {},
+                                      io.BytesIO(b'This package ID has been reserved. test-only'))
+        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.urllib.request, 'urlopen', side_effect=error) as opened:
+            with self.assertRaisesRegex(RuntimeError, 'HTTP 409: This package ID has been reserved') as result:
+                publisher.push(self.folder / self.packages[0]['file'])
+            self.assertNotIn('test-only', str(result.exception))
+            self.assertIn('[redacted]', str(result.exception))
+            self.assertEqual(opened.call_count, 1)
+
+    def test_upload_uses_documented_multipart_protocol(self):
+        from unittest.mock import MagicMock
+        response = MagicMock()
+        response.__enter__.return_value.status = 201
+        path = self.folder / self.packages[0]['file']
+        with patch.dict(os.environ, {'NUGET_API_KEY': 'test-only'}), patch.object(publisher.urllib.request, 'urlopen', return_value=response) as opened:
+            publisher.push(path)
+            request = opened.call_args.args[0]
+            self.assertEqual(request.get_method(), 'PUT')
+            self.assertEqual(request.full_url, publisher.PUBLISH)
+            self.assertEqual(request.get_header('X-nuget-apikey'), 'test-only')
+            self.assertIn(path.read_bytes(), request.data)
+            self.assertIn('multipart/form-data', request.get_header('Content-type'))
+
+    def test_upload_refuses_missing_key(self):
+        with patch.dict(os.environ, {'NUGET_API_KEY': ''}), patch.object(publisher.urllib.request, 'urlopen') as opened:
+            with self.assertRaisesRegex(ValueError, 'required'):
+                publisher.push(self.folder / self.packages[0]['file'])
+            opened.assert_not_called()
 
 
 if __name__ == '__main__':
