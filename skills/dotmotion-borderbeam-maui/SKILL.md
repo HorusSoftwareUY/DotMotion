@@ -48,11 +48,11 @@ Reference baseline: public stable **1.0.0** on NuGet.org. Install `HorusStudio.D
 Run these commands in the selected app project directory for the **SkiaSharp** path:
 
 ```sh
-dotnet add package HorusStudio.DotMotion.BorderBeam.Maui --version 1.0.0 --source https://api.nuget.org/v3/index.json
-dotnet add package HorusStudio.DotMotion.Maui.SkiaSharp --version 1.0.0 --source https://api.nuget.org/v3/index.json
+dotnet add package HorusStudio.DotMotion.BorderBeam.Maui --version 1.0.0
+dotnet add package HorusStudio.DotMotion.Maui.SkiaSharp --version 1.0.0
 ```
 
-For the **DrawnUI** path, use `HorusStudio.DotMotion.Maui.DrawnUI` instead of the SkiaSharp connector in the second command. For central package management, update the owning `Directory.Packages.props` instead of introducing competing version declarations. Do not replace the app's NuGet.Config or remove its sources.
+For the **DrawnUI** path, use `HorusStudio.DotMotion.Maui.DrawnUI` instead of the SkiaSharp connector in the second command. For central package management, update the owning `Directory.Packages.props` instead of introducing competing version declarations. Do not replace the app's NuGet.Config or remove its sources. Ensure NuGet.org (`https://api.nuget.org/v3/index.json`) is enabled in the app's effective NuGet configuration. Do not force `--source` to NuGet.org: restore may also need private dependencies. If package source mapping routes `HorusStudio.DotMotion.*` to an old private/local feed, adjust only the conflicting DotMotion patterns so these public packages resolve from NuGet.org. Preserve unrelated sources, credentials and mappings; do not disable package source mapping globally.
 
 ```csharp
 using DotMotion;

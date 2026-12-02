@@ -34,10 +34,10 @@ In the app project (or put the version in `Directory.Packages.props` for central
 Alternatively, run in the app project directory:
 
 ```sh
-dotnet add package HorusStudio.DotMotion.BorderBeam.Uno --version 1.0.0 --source https://api.nuget.org/v3/index.json
+dotnet add package HorusStudio.DotMotion.BorderBeam.Uno --version 1.0.0
 ```
 
-Keep existing NuGet.Config sources and package source mapping; no local feed is required. No connector registration is required.
+Ensure NuGet.org (`https://api.nuget.org/v3/index.json`) is enabled in the app's effective NuGet configuration. Do not force `--source` to NuGet.org: restore may also need private dependencies. If package source mapping routes `HorusStudio.DotMotion.*` to an old private/local feed, adjust only the conflicting DotMotion patterns so this public package resolves from NuGet.org. Preserve unrelated sources, credentials and mappings; do not disable package source mapping globally. No local feed or connector registration is required.
 
 ## Minimal integration
 
