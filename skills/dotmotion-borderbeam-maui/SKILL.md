@@ -7,6 +7,8 @@ description: Install, customize, or remove DotMotion BorderBeam on existing MAUI
 
 Self-contained integration instructions for **MAUI + SkiaSharp** and **MAUI + DrawnUI**. No companion Markdown files are required. Use the real NuGet; do not reimplement the effect or copy renderer/lab sources into the consumer.
 
+Public skill URL: https://skills.horus.com.uy/dotmotion-borderbeam-maui
+
 ## Choose the integration path
 
 | Existing target | DotMotion connector | Registration |
@@ -19,7 +21,7 @@ Inspect the target project's frameworks, packages and MauiProgram. Honor the dev
 
 Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one shared connector: `HorusStudio.DotMotion.Maui.SkiaSharp` or `HorusStudio.DotMotion.Maui.DrawnUI`. Core arrives transitively. Both use Skia primitives; DrawnUI uses Skia internally, while selecting the direct connector must not introduce DrawnUI.
 
-Use the exact version requested for the integration. For a private candidate, use the supplied local feed and confirm its package metadata. For a published release, verify the matching packages on NuGet.org. Keep effect, Core and connector aligned. Use the validation record for the exact version when reporting tested platforms.
+The public stable baseline is **1.0.0**, available on NuGet.org for all five DotMotion BorderBeam/Core/connector packages. Use 1.0.0 unless the developer requests another verified version. Install from NuGet.org; no private ZIP, local feed or renderer source is needed. Keep effect, Core and connector aligned. Preserve existing NuGet sources and package source mapping. Use the validation record for the exact version when reporting tested platforms.
 
 The current packages target .NET 10 iOS and Android. Preserve other project TFMs; discuss conditional integration or unsupported targets rather than silently deleting them to make restore pass.
 
@@ -41,7 +43,16 @@ Prefer attached properties to decorate an existing target. Use the optional wrap
 
 ## Packages and setup
 
-Reference baseline: MAUI 1.0.0 release candidate. Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one connector at the same verified version. Core is transitive. The candidate examples do not assert public availability on NuGet.org. Verify publication before selecting NuGet.org rather than a supplied local feed. For a private candidate, configure the supplied local feed alongside NuGet.org and keep the matching Core archive in the feed for transitive restore. For a published release, use the verified NuGet.org version. The mobile packages support iOS 15+ and Android API 23+.
+Reference baseline: public stable **1.0.0** on NuGet.org. Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one connector at the same version. `HorusStudio.DotMotion.Maui.Core` is restored transitively; do not require a separate installation. The mobile packages support iOS 15+ and Android API 23+.
+
+Run these commands in the selected app project directory for the **SkiaSharp** path:
+
+```sh
+dotnet add package HorusStudio.DotMotion.BorderBeam.Maui --version 1.0.0
+dotnet add package HorusStudio.DotMotion.Maui.SkiaSharp --version 1.0.0
+```
+
+For the **DrawnUI** path, use `HorusStudio.DotMotion.Maui.DrawnUI` instead of the SkiaSharp connector in the second command. For central package management, update the owning `Directory.Packages.props` instead of introducing competing version declarations. Do not replace the app's NuGet.Config or remove its sources. Ensure NuGet.org (`https://api.nuget.org/v3/index.json`) is enabled in the app's effective NuGet configuration. Do not force `--source` to NuGet.org: restore may also need private dependencies. If package source mapping routes `HorusStudio.DotMotion.*` to an old private/local feed, adjust only the conflicting DotMotion patterns so these public packages resolve from NuGet.org. Preserve unrelated sources, credentials and mappings; do not disable package source mapping globally.
 
 ```csharp
 using DotMotion;
@@ -52,7 +63,7 @@ builder.UseMauiApp<App>().UseDotMotionSkiaSharp();
 
 For existing UseDrawnUi setup, preserve it and pass initializeDrawnUI: false. Installing a connector without registering it produces an actionable error when the effect loads; registering two different DotMotion engines fails explicitly.
 
-Concrete 1.0.0 candidate references for the selected **SkiaSharp** path:
+Concrete public 1.0.0 references for the selected **SkiaSharp** path:
 
 ```xml
 <ItemGroup>
@@ -125,7 +136,7 @@ Lengths use dp; durations use seconds. IsEnabled is false until opted in. These 
 
 Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite. Demo Unlock Spectrum is custom Colors, not the built-in Spectrum preset.
 
-The table above lists attached property defaults for the 1.0.0 candidate. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
+The table above lists attached property defaults for version 1.0.0. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
 
 Colors is an instance-owned ObservableCollection of MAUI Color values; nonempty overrides Palette, clearing restores Palette. Edit UI collections on the UI thread. LengthRatio is 0–1, including a full seamless perimeter at 1. Layer flags are independent. GlowPadding in the attached API extends drawing space without changing the consumer's padding; parent clipping can still limit the halo. The wrapper reserves that space in its own layout.
 
@@ -183,7 +194,7 @@ Explicit effect CornerRadius wins; otherwise the adapter reads a supported unifo
 
 ## DrawnUI controls inside an existing Canvas
 
-The supported target list for the 1.0.0 candidate has 14 types: `SkiaShape`, `SkiaButton`, `SkiaEditor`, `SkiaImage`, `SkiaLayout`, `ContentLayout`, `SkiaGrid`, `SkiaStack`, `SkiaRow`, `SkiaWrap`, `SkiaLayer`, `SkiaScroll`, `SkiaCarousel`, `SkiaWheelPicker`.
+The supported target list for version 1.0.0 has 14 types: `SkiaShape`, `SkiaButton`, `SkiaEditor`, `SkiaImage`, `SkiaLayout`, `ContentLayout`, `SkiaGrid`, `SkiaStack`, `SkiaRow`, `SkiaWrap`, `SkiaLayer`, `SkiaScroll`, `SkiaCarousel`, `SkiaWheelPicker`.
 
 ### Supported targets and engine
 
