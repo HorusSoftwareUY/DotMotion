@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <MauiVersion>10.0.80</MauiVersion>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Horus Studio</Authors>
     <Copyright>Copyright (c) 2026 Horus Studio</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -14,7 +14,7 @@
     <RepositoryUrl>https://github.com/HorusSoftwareUY/DotMotion</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>dotmotion;maui;animation;borderbeam;gradient;glow;ios;android;horus</PackageTags>
-    <PackageReleaseNotes>First stable release. BorderBeam for existing .NET MAUI controls, with a choice of SkiaSharp or DrawnUI rendering. Includes supported drawn controls, custom gradients, independent line/inner/outer glow, motion and interaction feedback. Mobile scope: iOS and Android.</PackageReleaseNotes>
+    <PackageReleaseNotes>Spectrum now uses the six approved DotMotion identity colors. Includes the BorderBeam package icon. Other presets, custom Colors precedence, dependencies and rendering behavior are unchanged. Mobile scope: iOS and Android.</PackageReleaseNotes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>borderbeam-icon.png</PackageIcon>

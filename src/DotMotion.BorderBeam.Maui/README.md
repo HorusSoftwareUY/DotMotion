@@ -44,3 +44,9 @@ For images and layouts, the effect follows the view bounds. Set `BorderBeam.Corn
 ```
 
 The effect references only Core; the selected connector supplies drawn-node access. SkiaSharp-only installations do not acquire a DrawnUI dependency. Detection of the default native-platform button radius remains pending; explicitly configured uniform radii retain their existing behavior.
+
+## Spectrum identity
+
+Spectrum uses the six approved DotMotion colors in 1.0.1: #47D4ED, #4E8AE1, #9E72F4, #E468B0, #F48783, #E9BC76. Leave Colors empty for the preset; nonempty custom Colors retain priority. The 1.0.0 gradient is unchanged in already published packages.
+
+For animated drawn controls on an app-owned DrawnUI Canvas, request `RenderingMode="Accelerated"` when appropriate; the tested DrawnUI Default mode uses software rendering. Registration does not change an existing scene's rendering mode. DotMotion's own surfaces over native MAUI controls already request acceleration; they do not require adding a Canvas.

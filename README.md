@@ -11,7 +11,7 @@ By Horus Studio.
 
 [Quickstart](QUICKSTART.md) · [Validation history](docs/validation.md)
 
-Release candidate: package metadata and examples target 1.0.0. Public availability is not confirmed until publication and NuGet.org installation checks finish.
+Public installation examples use the published 1.0.0 baseline. Source now prepares 1.0.1 with the package icon and the approved DotMotion identity as Spectrum; this update does not publish packages. See [the 1.0.1 release checklist](docs/release-1.0.1.md).
 
 ## First effect
 
@@ -46,6 +46,8 @@ Bind `IsActive` to control when the light appears. Use `IsAnimating` to pause mo
 All three integrations share 23 attached property names for appearance, motion, and interaction feedback. Use the same settings for presets and custom colors, the line and both glows, rotation speed, breathing, and focus or press feedback. See [shared XAML settings and color examples](QUICKSTART.md#customize-borderbeam-on-maui-and-uno).
 
 MAUI adds `RemoveNativeBorder` and `InputHorizontalPadding` for supported fields. In Uno, configure the control’s border and padding in its XAML style and use `IsEditing` when your app manages the editing state.
+
+Spectrum in 1.0.1 uses the approved DotMotion identity: `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`. Version 1.0.0 retains its original gradient; configure those stops with `Colors` to reproduce the identity on that version. There are still ten presets; custom colors remain optional.
 
 ## .NET MAUI
 
