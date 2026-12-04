@@ -39,7 +39,7 @@ Prefer attached properties to decorate an existing target. Use the optional wrap
    The second command requires existing restore assets. If missing or stale, restore the unmodified app for the target first or report that the transitive graph is unverified. Use the app's actual target framework and preserve its target list.
 
 2. The current packages require `Microsoft.Maui.Controls >= 10.0.80` and `SkiaSharp >= 4.148.0` through Core, including with DrawnUI. The direct SkiaSharp connector also requires `SkiaSharp.Views.Maui.Controls >= 4.148.0`. If an existing lower direct version wins, restore can fail with `NU1605`. For a project using `Version="$(MauiVersion)"` that evaluates to 10.0.20, setting `<MauiVersion>10.0.80</MauiVersion>` in the owning app configuration resolves that downgrade. For centrally managed versions, use the owning configuration rather than adding a competing version in the app. Preserve a compatible higher version.
-3. If the app uses SkiaSharp 3.x, flag the major-version migration before adding DotMotion. Check whether any other package caps SkiaSharp below 4.148.0. For app code using `SKPaint.TextSize`, `FakeBoldText` or `TextAlign`, the tested migration uses `SKFont` for size and emboldening and passes alignment to `SKCanvas.DrawText`. Build the app after resolving the dependency versions and again after any source migration. Preserve any existing dependency constraints until the developer chooses how to resolve the conflict. [NuGet NU1605](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu1605).
+3. If the app uses SkiaSharp 3.x, flag the major-version migration before adding DotMotion. Check whether any other package caps SkiaSharp below 4.148.0. Search the app rendering code for `TextSize`, `FakeBoldText`, `TextAlign`, `DrawText`, `MeasureText` and `DrawBitmap` overloads to estimate the migration; finding a name alone does not prove it is incompatible. For app code using `SKPaint.TextSize`, `FakeBoldText` or `TextAlign`, the tested migration uses `SKFont` for size and emboldening and passes alignment to `SKCanvas.DrawText`. Build the app after resolving the dependency versions and again after any source migration. Preserve any existing dependency constraints until the developer chooses how to resolve the conflict. [NuGet NU1605](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu1605).
 
 ## Packages and setup
 
@@ -73,6 +73,62 @@ Concrete public 1.0.0 references for the selected **SkiaSharp** path:
 ```
 
 For the **DrawnUI** path, replace only the connector reference with `HorusStudio.DotMotion.Maui.DrawnUI` at `[1.0.0]`. Do not install both connectors. Import `DotMotion` in MauiProgram.cs and register after the existing UseMauiApp call and before Build(). Preserve existing DrawnUI options and initialization.
+
+## Apps with additional Mac Catalyst or Windows targets
+
+Version 1.0.0 ships mobile assets only. An unconditional package reference in a multi-target app can fail restore on its desktop TFMs. Preserve the original target list. If the requested integration is mobile-only, condition both the effect and the selected connector references:
+
+```xml
+<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[1.0.0]" />
+</ItemGroup>
+```
+
+For DrawnUI, replace only the connector ID. With central package management, keep versions in the existing `Directory.Packages.props` and omit Version from these references. Do not condition unrelated dependencies.
+
+Guard the DotMotion import and connector registration in `MauiProgram.cs`:
+
+```csharp
+#if IOS || ANDROID
+using DotMotion;
+#endif
+// Keep the app's existing UseMauiApp and other setup.
+#if IOS || ANDROID
+builder.UseDotMotionSkiaSharp(); // or the selected DrawnUI registration
+#endif
+// Keep the existing builder.Build().
+```
+
+Shared XAML must not reference the absent assembly on desktop: remove only DotMotion declarations/properties from that shared file and apply them to its existing named target in mobile-only code, or keep genuinely platform-specific XAML. An app-owned page example after `InitializeComponent()` is:
+
+```csharp
+#if IOS || ANDROID
+// ExistingCard already exists in shared XAML. Do not recreate or restyle it.
+// Set requested appearance properties here first; enable the effect last.
+DotMotion.Effects.BorderBeam.SetIsEnabled(ExistingCard, true);
+#endif
+```
+
+Do not use a shared Style/ResourceDictionary/markup extension that still references DotMotion on unsupported TFMs. For templates, place the mobile-only setup in the existing item's code or behavior without breaking row bindings or reusing another row's state. The package can wait for its host/handler; a page does not need a new timer or repeated Loaded registration just to attach.
+
+Build the requested mobile target and the app's previously supported TFMs where the environment permits. Report any TFM that could not be built; do not remove it or claim desktop support. This is a consuming-app integration pattern, not a no-op desktop implementation shipped by the package.
+
+## Restore errors with old/private preview feeds
+
+`NU1102` alone does not prove a mapping error: check the requested version, effective sources, credentials/network errors and mapping. If only an old preview in another feed is considered, inspect `dotnet nuget config paths`, the listed configs and restore diagnostics. Keep source names/URLs/credentials and unrelated package patterns intact.
+
+Route only the public DotMotion IDs to the effective NuGet.org source, using its actual configured key. For example, merge this entry into the existing mapping (do not replace the whole config):
+
+```xml
+<packageSourceMapping>
+    <packageSource key="nuget.org">
+        <package pattern="HorusStudio.DotMotion.*" />
+    </packageSource>
+</packageSourceMapping>
+```
+
+Exact package-ID mappings take precedence over prefixes, and longer prefixes beat shorter ones. An exact private mapping can still override the example. Adjust only the conflicting DotMotion mapping at the owning config level. If the same most-specific pattern remains on two sources, either can be used; prefer one intended source rather than creating ambiguous routing. Do not delete the private source or mappings for unrelated dependencies. Do not clear all global caches: use an isolated restore directory when source verification is needed, and inspect the resulting `.nupkg.metadata`/restore log. [NuGet mapping precedence](https://learn.microsoft.com/en-us/nuget/consume-packages/package-source-mapping).
 
 ## Attached properties: existing controls
 
@@ -154,6 +210,21 @@ Colors is an instance-owned ObservableCollection of MAUI Color values; nonempty 
 </Button>
 ```
 
+### Reconcile the effect radius with the existing shape
+
+The **attached** property and the optional wrapper both default to `-1` (auto-detect). The wrapper first infers supported uniform geometry from its content and falls back to **24 dp** only when inference is unavailable; 24 dp is not the property default. `BorderBeam.CornerRadius` positions the light only. It does not change the target's shape or clipping. Before applying a radius copied from a generic playground prompt, inspect the target's actual geometry:
+
+- Native MAUI: first a uniform `RoundRectangleGeometry` Clip covering the full target bounds; then a Border's uniform `StrokeShape`/`RoundRectangle.CornerRadius`, a nonnegative Button/ImageButton CornerRadius, or a uniform BoxView CornerRadius.
+- Native MAUI fallback when no supported radius is inferred is **16 dp**, not square. A Grid/layout/Image/ScrollView/CollectionView without a supported full-bounds clip does not expose an inferred radius. For an intentionally square target, explicitly use effect radius `0`; for another app-owned clip, agree an explicit matching uniform radius. Do not invent a clip or restyle the target.
+- A Button using the platform-default CornerRadius sentinel may have a native theme shape that differs from the fallback. The package does not yet read that resolved platform radius.
+- DrawnUI nodes have separate rules below; do not apply the native MAUI 16 dp fallback to them.
+
+If no radius was requested and supported inference matches the existing shape, leave the attached property unset (`-1`). If the requested radius already equals the inferred radius, prefer auto-detection for a new integration so future shape changes remain aligned; preserve existing intentional bindings/overrides.
+
+If a prompt requests `24` but an existing Border has radius `34`, report the conflict before applying it: “The control radius is 34; an effect radius of 24 will not follow its edge. I recommend leaving the effect at -1.” A fixed value in a reusable prompt is not permission to change the app's existing shape. When the intended outcome is ambiguous, ask whether to follow the existing shape, intentionally keep the different light radius, or change the control's shape. Only change the native shape/clip when that design change is authorized. Do not silently override an explicit intentional visual request.
+
+Non-uniform radii and arbitrary silhouettes are outside the supported geometry; do not silently approximate them. At runtime verify the four corners, including after a style/radius change where relevant. A successful setter/build does not prove alignment; use a screenshot or manual review when available and report unverified cases.
+
 ## Wrapper: optional presets
 
 Use another alias if attached properties are also present:
@@ -202,10 +273,7 @@ The supported target list for version 1.0.0 has 14 types: `SkiaShape`, `SkiaButt
 
 Use `HorusStudio.DotMotion.BorderBeam.Maui` and `HorusStudio.DotMotion.Maui.DrawnUI` at the same version. Core is transitive.
 
-| Package version | Direct DrawnUI targets |
-| --- | --- |
-| `0.1.0-preview.17` | Rectangular `SkiaShape` cards, `SkiaButton`, `SkiaEditor` (one or multiple lines) |
-| `0.1.0-preview.18`–`0.1.0-preview.20` | The same targets plus `SkiaImage`, `SkiaLayout`, `ContentLayout`, `SkiaGrid`, `SkiaStack`, `SkiaRow`, `SkiaWrap`, `SkiaLayer`, `SkiaScroll`, `SkiaCarousel`, `SkiaWheelPicker` |
+For the stable **1.0.0** baseline, the supported set is all 14 types listed above. Previews before `0.1.0-preview.18` had a smaller set; that is historical context, not the version to install.
 
 The additional targets are checked by concrete type. Rectangular `SkiaShape` variants such as `SkiaFrame` follow the rectangular shape rule. Switches, checkboxes, radio buttons, sliders, progress and loading indicators can be children of a decorated card. Arbitrary paths and asymmetric radii are outside the supported geometry.
 
@@ -278,7 +346,9 @@ Apply the attached property to the existing node, for example:
 </draw:ContentLayout>
 ```
 
-- Images and layouts start with a square contour. If the app already clips a control to uniform rounded corners, set `dotmotion:BorderBeam.CornerRadius` to the same value. BorderBeam leaves the app's clipping geometry under app control. An image button can use a regular `SkiaButton` with image content.
+- Images and layouts start with a square contour. Auto-detection (`-1`) reads a supported uniform `SkiaButton` or rectangular `SkiaShape` radius (including `SkiaEditor`); it does not execute or reverse-engineer an app-owned `Clipping` callback. A `ContentLayout` rounded only by such a callback can keep rounded content while the light remains square. An image button can use a regular `SkiaButton` with image content.
+- If the app already has a uniform rounded clip that cannot be inferred, explain the limitation and agree an explicit matching effect radius. For example, after agreeing that the existing callback's radius is 12 dp, use `dotmotion:BorderBeam.CornerRadius="12"` on that target. Keep its clip, shape, layout, styles and radius bindings intact. Do not silently replace a requested `-1`, invent a radius or remove the callback to make the light fit. If the user keeps `-1`, report the expected mismatch instead of claiming automatic alignment.
+- Verify the four corners on the actual target. A supported control type or successful build does not mean every custom clip is automatically inferable. This is integration guidance for existing behavior, not a new runtime fix.
 - Scroll and carousel effects follow the outer viewport bounds. For virtualized cards, check that bindings to light appearance and activation follow the new item when a visual is reused. Test viewport movement and row recycling separately. Give a standalone scroll test its own vertical gesture area.
 - The wheel keeps its existing selection binding. While its scroller moves, the light uses the fixed full-outline state. It restores normal motion when scrolling stops. `FocusFeedbackEnabled` controls that appearance.
 
