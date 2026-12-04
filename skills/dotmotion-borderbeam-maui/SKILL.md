@@ -210,7 +210,7 @@ Colors is an instance-owned ObservableCollection of MAUI Color values; nonempty 
 
 ### Reconcile the effect radius with the existing shape
 
-The **attached** property defaults to `-1` (auto-detect); the optional wrapper has its own 24 dp default. `BorderBeam.CornerRadius` positions the light only. It does not change the target's shape or clipping. Before applying a radius copied from a generic playground prompt, inspect the target's actual geometry:
+The **attached** property and the optional wrapper both default to `-1` (auto-detect). The wrapper first infers supported uniform geometry from its content and falls back to **24 dp** only when inference is unavailable; 24 dp is not the property default. `BorderBeam.CornerRadius` positions the light only. It does not change the target's shape or clipping. Before applying a radius copied from a generic playground prompt, inspect the target's actual geometry:
 
 - Native MAUI: first a uniform `RoundRectangleGeometry` Clip covering the full target bounds; then a Border's uniform `StrokeShape`/`RoundRectangle.CornerRadius`, a nonnegative Button/ImageButton CornerRadius, or a uniform BoxView CornerRadius.
 - Native MAUI fallback when no supported radius is inferred is **16 dp**, not square. A Grid/layout/Image/ScrollView/CollectionView without a supported full-bounds clip does not expose an inferred radius. For an intentionally square target, explicitly use effect radius `0`; for another app-owned clip, agree an explicit matching uniform radius. Do not invent a clip or restyle the target.
