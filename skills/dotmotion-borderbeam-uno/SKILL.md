@@ -78,6 +78,14 @@ The target needs a Grid ancestor **within the same scrolling region**. For a Scr
 
 `CornerRadius=-1` infers a uniform radius from Border/Control or a Rectangle with equal RadiusX/RadiusY. Otherwise it falls back to square corners. An explicit effect radius controls only the light. It neither rounds the image nor clips the app's content. Use an existing uniform clip/Border when needed and agreed to by the developer.
 
+### Reconcile a requested radius before applying it
+
+The attached default is `-1` (auto-detect), not 24. Inspect the existing Border/Control CornerRadius or Rectangle RadiusX/RadiusY described above. If the existing uniform radius is inferable and no different design is intended, leave the effect unset so inference follows it. Preserve intentional radius bindings and overrides.
+
+If a generic prompt requests radius 24 but the existing target has radius 34, explain the mismatch and recommend auto-detection before applying the fixed value. A playground setting does not authorize changing the native shape. Ask for the intended outcome if it remains ambiguous: follow the existing shape, intentionally use a different light contour, or change the app's shape with authorization.
+
+Uno falls back to square when inference is unavailable, unlike the native MAUI 16 dp fallback. Uno does not infer arbitrary clip paths from this property. For an app-owned uniform clip not represented by an inferable control radius, set an agreed matching effect radius explicitly; this still does not create a clip. Non-uniform radii are outside supported geometry. Verify all four corners at runtime when available and report alignment that could not be checked.
+
 ## Attached property defaults (24)
 
 These are version 1.0.0 defaults. Lengths use logical units; durations use seconds. `IsEnabled` is false until the app opts in.
