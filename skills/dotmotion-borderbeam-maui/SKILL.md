@@ -21,9 +21,21 @@ Inspect the target project's frameworks, packages and MauiProgram. Honor the dev
 
 Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one shared connector: `HorusStudio.DotMotion.Maui.SkiaSharp` or `HorusStudio.DotMotion.Maui.DrawnUI`. Core arrives transitively. Both use Skia primitives; DrawnUI uses Skia internally, while selecting the direct connector must not introduce DrawnUI.
 
-The public stable baseline is **1.0.0**, available on NuGet.org for all five DotMotion BorderBeam/Core/connector packages. Use 1.0.0 unless the developer requests another verified version. Install from NuGet.org; no private ZIP, local feed or renderer source is needed. Keep effect, Core and connector aligned. Preserve existing NuGet sources and package source mapping. Use the validation record for the exact version when reporting tested platforms.
+Install from NuGet.org; no private ZIP, local feed or renderer source is needed. Preserve existing NuGet sources and package source mapping. Use the validation record for the exact version when reporting tested platforms.
 
-The current packages target .NET 10 iOS and Android. Preserve other project TFMs; discuss conditional integration or unsupported targets rather than silently deleting them to make restore pass.
+## Select the package version
+
+For a new integration, query NuGet.org at integration time and select the latest **listed stable** release of the effect package. Exclude all prereleases (including alpha, beta, preview and RC); compare versions using NuGet version precedence, not text ordering. Use the NuGet.org package page or NuGet V3 metadata to verify the version is published and listed. The flat-container version index also includes unlisted versions, so it is not sufficient by itself to establish which release to recommend.
+
+Honor an explicitly requested version after verifying its availability and compatibility. If the project already references DotMotion (including through central package management or a lock file), preserve its intentional version selection. Report any newer stable release, but do not upgrade or downgrade it unless the developer requests that change. If NuGet.org cannot be checked, explain the limitation and ask for a confirmed version; do not guess from examples, cached knowledge or the historical baselines below.
+
+Before editing package references, inspect the selected release's supported frameworks, dependency metadata and release notes for compatibility with the app. The baselines in this skill describe tested releases, not a guarantee about every future release. If the latest stable is incompatible, explain the conflict and ask how to proceed instead of silently choosing an older version or changing the app's toolchain.
+
+Resolve the version once per integration and pin that concrete version in the app project or its existing `Directory.Packages.props`. Do not write `latest`, a floating `*`, an unresolved placeholder or an open-ended version range into the project. Preserve existing package-management conventions. In the templates below, replace `RESOLVED_VERSION` with the verified concrete version **before** executing commands or writing project files. Report the chosen version and whether it was newly selected or preserved.
+
+For MAUI, verify that the selected BorderBeam version is also available as a listed stable release for the chosen connector and `HorusStudio.DotMotion.Maui.Core`. Use the same concrete version across these packages; Core normally restores transitively. If the aligned release is not yet available, stop and report that instead of mixing versions or installing both connectors. Preserve existing aligned versions when adding the effect to an app that already uses DotMotion.
+
+The documented 1.0.x packages target .NET 10 iOS and Android; verify the selected release before integration. Preserve other project TFMs; discuss conditional integration or unsupported targets rather than silently deleting them to make restore pass.
 
 Prefer attached properties to decorate an existing target. Use the optional wrapper only when requested or when its interaction presets are intended. Preserve styles, dimensions, parents, commands, bindings and native interaction. Example colors and shapes are illustrative, not instructions to redesign the app.
 
@@ -38,18 +50,20 @@ Prefer attached properties to decorate an existing target. Use the optional wrap
 
    The second command requires existing restore assets. If missing or stale, restore the unmodified app for the target first or report that the transitive graph is unverified. Use the app's actual target framework and preserve its target list.
 
-2. The current packages require `Microsoft.Maui.Controls >= 10.0.80` and `SkiaSharp >= 4.148.0` through Core, including with DrawnUI. The direct SkiaSharp connector also requires `SkiaSharp.Views.Maui.Controls >= 4.148.0`. If an existing lower direct version wins, restore can fail with `NU1605`. For a project using `Version="$(MauiVersion)"` that evaluates to 10.0.20, setting `<MauiVersion>10.0.80</MauiVersion>` in the owning app configuration resolves that downgrade. For centrally managed versions, use the owning configuration rather than adding a competing version in the app. Preserve a compatible higher version.
+2. The documented 1.0.x packages require `Microsoft.Maui.Controls >= 10.0.80` and `SkiaSharp >= 4.148.0` through Core, including with DrawnUI. The direct SkiaSharp connector also requires `SkiaSharp.Views.Maui.Controls >= 4.148.0`. If an existing lower direct version wins, restore can fail with `NU1605`. For a project using `Version="$(MauiVersion)"` that evaluates to 10.0.20, setting `<MauiVersion>10.0.80</MauiVersion>` in the owning app configuration resolves that downgrade. For centrally managed versions, use the owning configuration rather than adding a competing version in the app. Preserve a compatible higher version.
 3. If the app uses SkiaSharp 3.x, flag the major-version migration before adding DotMotion. Check whether any other package caps SkiaSharp below 4.148.0. Search the app rendering code for `TextSize`, `FakeBoldText`, `TextAlign`, `DrawText`, `MeasureText` and `DrawBitmap` overloads to estimate the migration; finding a name alone does not prove it is incompatible. For app code using `SKPaint.TextSize`, `FakeBoldText` or `TextAlign`, the tested migration uses `SKFont` for size and emboldening and passes alignment to `SKCanvas.DrawText`. Build the app after resolving the dependency versions and again after any source migration. Preserve any existing dependency constraints until the developer chooses how to resolve the conflict. [NuGet NU1605](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu1605).
 
 ## Packages and setup
 
-Reference baseline: public stable **1.0.0** on NuGet.org. Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one connector at the same version. `HorusStudio.DotMotion.Maui.Core` is restored transitively; do not require a separate installation. The mobile packages support iOS 15+ and Android API 23+.
+Use the version resolved above from NuGet.org. Install `HorusStudio.DotMotion.BorderBeam.Maui` and exactly one connector at the same version. `HorusStudio.DotMotion.Maui.Core` is restored transitively; do not require a separate installation. The documented 1.0.x mobile packages support iOS 15+ and Android API 23+; verify the selected release's requirements.
 
 Run these commands in the selected app project directory for the **SkiaSharp** path:
 
 ```sh
-dotnet add package HorusStudio.DotMotion.BorderBeam.Maui --version 1.0.0
-dotnet add package HorusStudio.DotMotion.Maui.SkiaSharp --version 1.0.0
+# Set this to the concrete version verified above; never run the placeholder.
+DOTMOTION_VERSION='RESOLVED_VERSION'
+dotnet add package HorusStudio.DotMotion.BorderBeam.Maui --version "$DOTMOTION_VERSION"
+dotnet add package HorusStudio.DotMotion.Maui.SkiaSharp --version "$DOTMOTION_VERSION"
 ```
 
 For the **DrawnUI** path, use `HorusStudio.DotMotion.Maui.DrawnUI` instead of the SkiaSharp connector in the second command. For central package management, update the owning `Directory.Packages.props` instead of introducing competing version declarations. Do not replace the app's NuGet.Config or remove its sources. Ensure NuGet.org (`https://api.nuget.org/v3/index.json`) is enabled in the app's effective NuGet configuration. Do not force `--source` to NuGet.org: restore may also need private dependencies. If package source mapping routes `HorusStudio.DotMotion.*` to an old private/local feed, adjust only the conflicting DotMotion patterns so these public packages resolve from NuGet.org. Preserve unrelated sources, credentials and mappings; do not disable package source mapping globally.
@@ -63,25 +77,25 @@ builder.UseMauiApp<App>().UseDotMotionSkiaSharp();
 
 For existing UseDrawnUi setup, preserve it and pass initializeDrawnUI: false. Installing a connector without registering it produces an actionable error when the effect loads; registering two different DotMotion engines fails explicitly.
 
-Concrete public 1.0.0 references for the selected **SkiaSharp** path:
+Reference template for the selected **SkiaSharp** path (substitute the resolved version):
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[1.0.0]" />
-    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[RESOLVED_VERSION]" />
+    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[RESOLVED_VERSION]" />
 </ItemGroup>
 ```
 
-For the **DrawnUI** path, replace only the connector reference with `HorusStudio.DotMotion.Maui.DrawnUI` at `[1.0.0]`. Do not install both connectors. Import `DotMotion` in MauiProgram.cs and register after the existing UseMauiApp call and before Build(). Preserve existing DrawnUI options and initialization.
+For the **DrawnUI** path, replace only the connector reference with `HorusStudio.DotMotion.Maui.DrawnUI` at the same resolved version. Do not install both connectors. Import `DotMotion` in MauiProgram.cs and register after the existing UseMauiApp call and before Build(). Preserve existing DrawnUI options and initialization.
 
 ## Apps with additional Mac Catalyst or Windows targets
 
-Version 1.0.0 ships mobile assets only. An unconditional package reference in a multi-target app can fail restore on its desktop TFMs. Preserve the original target list. If the requested integration is mobile-only, condition both the effect and the selected connector references:
+The documented 1.0.x releases ship mobile assets only; verify the selected release's target assets. An unconditional package reference in a multi-target app can fail restore on its desktop TFMs. Preserve the original target list. If the requested integration is mobile-only, condition both the effect and the selected connector references:
 
 ```xml
 <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[1.0.0]" />
-    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Maui" Version="[RESOLVED_VERSION]" />
+    <PackageReference Include="HorusStudio.DotMotion.Maui.SkiaSharp" Version="[RESOLVED_VERSION]" />
 </ItemGroup>
 ```
 
@@ -192,7 +206,7 @@ Lengths use dp; durations use seconds. IsEnabled is false until opted in. These 
 
 Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite (10 presets).
 
-Version-specific Spectrum colors: published **1.0.0** retains the original stops `#E8391D`, `#FF4E73`, `#CA41D5`, `#7E4CF6`, `#5371FF`, `#33C7F1`. The source update for **1.0.1** changes Spectrum to the approved DotMotion identity stops `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`, previously called Unlock Spectrum in demos. That name is not an eleventh enum value. Verify 1.0.1 is published before recommending its installation; keep the public baseline above until then. To reproduce the identity with 1.0.0, explicitly set those six Colors. With 1.0.1 or later using this palette definition, leave Colors empty and use Palette=Spectrum. Nonempty custom Colors still override Palette.
+Version-specific Spectrum colors: published **1.0.0** retains the original stops `#E8391D`, `#FF4E73`, `#CA41D5`, `#7E4CF6`, `#5371FF`, `#33C7F1`. Published **1.0.1** changes Spectrum to the approved DotMotion identity stops `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`, previously called Unlock Spectrum in demos. That name is not an eleventh enum value. To reproduce the identity with 1.0.0, explicitly set those six Colors. With 1.0.1 or later using this palette definition, leave Colors empty and use Palette=Spectrum. Nonempty custom Colors still override Palette.
 
 The table above lists attached property defaults for version 1.0.0. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
 
