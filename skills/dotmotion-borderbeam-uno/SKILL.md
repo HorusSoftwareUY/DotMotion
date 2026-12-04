@@ -13,7 +13,19 @@ Public skill URL: https://skills.horus.com.uy/dotmotion-borderbeam-uno
 
 Inspect the Uno project, target frameworks, renderer, package management and NuGet sources before editing. Install only `HorusStudio.DotMotion.BorderBeam.Uno`: Uno uses its existing Skia renderer, without DotMotion MAUI Core, a MAUI connector, DrawnUI, `MauiProgram` registration or a new `UseDotMotion...` call.
 
-The public stable baseline is **1.0.0**, available on NuGet.org. Use 1.0.0 unless the developer requests another verified version. Install from NuGet.org; no private ZIP, local feed or renderer source is needed. Preserve existing sources, package source mapping and central package management. Do not publish a package as part of integration.
+Install from NuGet.org; no private ZIP, local feed or renderer source is needed. Preserve existing sources, package source mapping and central package management. Do not publish a package as part of integration.
+
+## Select the package version
+
+For a new integration, query NuGet.org at integration time and select the latest **listed stable** release of the effect package. Exclude all prereleases (including alpha, beta, preview and RC); compare versions using NuGet version precedence, not text ordering. Use the NuGet.org package page or NuGet V3 metadata to verify the version is published and listed. The flat-container version index also includes unlisted versions, so it is not sufficient by itself to establish which release to recommend.
+
+Honor an explicitly requested version after verifying its availability and compatibility. If the project already references DotMotion (including through central package management or a lock file), preserve its intentional version selection. Report any newer stable release, but do not upgrade or downgrade it unless the developer requests that change. If NuGet.org cannot be checked, explain the limitation and ask for a confirmed version; do not guess from examples, cached knowledge or the historical baselines below.
+
+Before editing package references, inspect the selected release's supported frameworks, dependency metadata and release notes for compatibility with the app. The baselines in this skill describe tested releases, not a guarantee about every future release. If the latest stable is incompatible, explain the conflict and ask how to proceed instead of silently choosing an older version or changing the app's toolchain.
+
+Resolve the version once per integration and pin that concrete version in the app project or its existing `Directory.Packages.props`. Do not write `latest`, a floating `*`, an unresolved placeholder or an open-ended version range into the project. Preserve existing package-management conventions. In the templates below, replace `RESOLVED_VERSION` with the verified concrete version **before** executing commands or writing project files. Report the chosen version and whether it was newly selected or preserved.
+
+For Uno, resolve `HorusStudio.DotMotion.BorderBeam.Uno` independently. Do not install or align it with the MAUI Core/connectors.
 
 The documented scope is .NET 10 Uno with the Skia renderer on iOS and Android. Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2 are the tested baseline, not a promise for every later version. Do not apply the MAUI SkiaSharp 4.x requirement to Uno. Report dependency conflicts before changing unrelated pins or the toolchain. Preserve other target frameworks and discuss conditional integration when needed; desktop and WebAssembly are outside this release's validated scope.
 
@@ -21,20 +33,22 @@ Preserve existing dimensions, fonts, backgrounds, native corner radius, styles, 
 
 ## Package and installation
 
-Reference baseline: `HorusStudio.DotMotion.BorderBeam.Uno` **1.0.0**, public stable release, .NET 10, Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2. Verify against the requested package when using another version. iOS and Android with Uno's Skia renderer are in scope.
+Install `HorusStudio.DotMotion.BorderBeam.Uno` at the version resolved above. The tested toolchain baseline is .NET 10, Uno.Sdk 6.7.45, Uno.WinUI 6.7.359 and SkiaSharp 3.119.2; verify the selected release's requirements. iOS and Android with Uno's Skia renderer are in scope.
 
-In the app project (or put the version in `Directory.Packages.props` for central package management):
+Reference template: substitute the resolved version in the app project (or put the version in `Directory.Packages.props` for central package management):
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[RESOLVED_VERSION]" />
 </ItemGroup>
 ```
 
 Alternatively, run in the app project directory:
 
 ```sh
-dotnet add package HorusStudio.DotMotion.BorderBeam.Uno --version 1.0.0
+# Set this to the concrete version verified above; never run the placeholder.
+DOTMOTION_VERSION='RESOLVED_VERSION'
+dotnet add package HorusStudio.DotMotion.BorderBeam.Uno --version "$DOTMOTION_VERSION"
 ```
 
 Ensure NuGet.org (`https://api.nuget.org/v3/index.json`) is enabled in the app's effective NuGet configuration. Do not force `--source` to NuGet.org: restore may also need private dependencies. If package source mapping routes `HorusStudio.DotMotion.*` to an old private/local feed, adjust only the conflicting DotMotion patterns so this public package resolves from NuGet.org. Preserve unrelated sources, credentials and mappings; do not disable package source mapping globally. No local feed or connector registration is required.
@@ -119,7 +133,7 @@ These are version 1.0.0 defaults. Lengths use logical units; durations use secon
 
 Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite (10 presets).
 
-Published **1.0.0** Spectrum uses the original stops `#E8391D`, `#FF4E73`, `#CA41D5`, `#7E4CF6`, `#5371FF`, `#33C7F1`. The source update for **1.0.1** aligns Spectrum to the approved DotMotion identity: `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`. These were previously called Unlock Spectrum in demos; there is no eleventh enum entry. Verify 1.0.1 is published before recommending installation; the public baseline above remains 1.0.0 until then. For identity colors on 1.0.0, use the explicit Colors example below; on 1.0.1 with this definition, use Palette=Spectrum with Colors empty.
+Published **1.0.0** Spectrum uses the original stops `#E8391D`, `#FF4E73`, `#CA41D5`, `#7E4CF6`, `#5371FF`, `#33C7F1`. Published **1.0.1** aligns Spectrum to the approved DotMotion identity: `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`. These were previously called Unlock Spectrum in demos; there is no eleventh enum entry. For identity colors on 1.0.0, use the explicit Colors example below; on 1.0.1 with this definition, use Palette=Spectrum with Colors empty.
 
 ## Custom colors
 
