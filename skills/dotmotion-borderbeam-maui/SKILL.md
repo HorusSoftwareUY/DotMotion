@@ -134,7 +134,9 @@ Lengths use dp; durations use seconds. IsEnabled is false until opted in. These 
 | RemoveNativeBorder | false | Opt-in reversible frame removal on supported native MAUI inputs only. |
 | InputHorizontalPadding | -1 | Preserve native spacing; 0–256 requests a minimum horizontal inset on supported native inputs only. |
 
-Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite. Demo Unlock Spectrum is custom Colors, not the built-in Spectrum preset.
+Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite (10 presets).
+
+Version-specific Spectrum colors: published **1.0.0** retains the original stops `#E8391D`, `#FF4E73`, `#CA41D5`, `#7E4CF6`, `#5371FF`, `#33C7F1`. The source update for **1.0.1** changes Spectrum to the approved DotMotion identity stops `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`, previously called Unlock Spectrum in demos. That name is not an eleventh enum value. Verify 1.0.1 is published before recommending its installation; keep the public baseline above until then. To reproduce the identity with 1.0.0, explicitly set those six Colors. With 1.0.1 or later using this palette definition, leave Colors empty and use Palette=Spectrum. Nonempty custom Colors still override Palette.
 
 The table above lists attached property defaults for version 1.0.0. LineOpacity affects the resting line independently of the glows. The focus outline uses full line opacity with the selected colors. Attached radius -1 infers a uniform full-bounds RoundRectangleGeometry Clip, Border, Button, ImageButton or BoxView, with fallback 16 dp; wrapper fallback is 24 dp.
 
@@ -218,7 +220,21 @@ using DotMotion;
 builder.UseDotMotionDrawnUI(initializeDrawnUI: false);
 ```
 
-For a new DrawnUI initialization in a selected DrawnUI app, UseDotMotionDrawnUI() initializes it. Register one DotMotion engine, not both variants. Do not replace existing Canvas/handlers, change cache/rendering mode, or create a canvas per effect. Preserve font/input configuration and normal canvas ownership/disposal. The connector's post-effect adapter and lifecycle subscriptions are supplied by the NuGet; do not reproduce lab-only lifecycle code.
+For a new DrawnUI initialization in a selected DrawnUI app, UseDotMotionDrawnUI() initializes it. Register one DotMotion engine, not both variants. Do not replace existing Canvas/handlers, silently change cache/rendering mode, or create a canvas per effect. Preserve font/input configuration and normal canvas ownership/disposal. The connector's post-effect adapter and lifecycle subscriptions are supplied by the NuGet; do not reproduce lab-only lifecycle code.
+
+### Canvas acceleration for animated drawn controls
+
+When the target is inside an **existing DrawnUI Canvas**, inspect that canvas's `RenderingMode`. In the tested DrawnUi.Maui 1.10.7.9 API, `Default` is software rendering. An animated scene can visibly stutter in this mode. Request hardware acceleration for a new animated canvas:
+
+```xml
+<draw:Canvas RenderingMode="Accelerated">
+    <!-- Keep the existing drawn scene and its controls. -->
+</draw:Canvas>
+```
+
+For an existing software canvas, explain this tradeoff and change the mode only when consistent with the developer's request; preserve deliberate CPU/cache choices. Do not replace the scene or create one canvas per decorated child. Connector registration alone does not switch an existing scene to GPU. `Accelerated` requests GPU rendering; verify support and actual behavior on the target device, including scrolling, input and resume. In a physical iOS/Android acceptance app, requesting acceleration resolved the reported visible stutter; this is not a measured FPS guarantee or a general benchmark.
+
+This check applies to **drawn controls on an app-owned canvas**. When the DrawnUI connector decorates ordinary native MAUI views, DotMotion creates its own accelerated surfaces; the consumer does not need to add a Canvas. If stutter persists, inspect effect count, visible surface sizes and backend before changing unrelated settings.
 
 Use the real package namespace, not the old prototype facade:
 

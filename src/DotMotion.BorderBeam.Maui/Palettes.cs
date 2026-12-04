@@ -4,7 +4,7 @@ namespace DotMotion;
 /// <summary>Paletas predefinidas para un único gradiente continuo.</summary>
 public enum BorderBeamPalette
 {
-    /// <summary>Paleta Spectrum.</summary>
+    /// <summary>Paleta Spectrum con los seis colores de la identidad DotMotion.</summary>
     Spectrum,
     /// <summary>Paleta Aurora.</summary>
     Aurora,
@@ -34,7 +34,7 @@ internal static class PaletteCatalog
     static PaletteDefinition Make(BorderBeamPalette key, params string[] colors) => new(key, key.ToString(), Array.AsReadOnly(colors));
     public static IReadOnlyList<PaletteDefinition> All { get; } = Array.AsReadOnly(new[]
     {
-        Make(BorderBeamPalette.Spectrum, "#E8391D", "#FF4E73", "#CA41D5", "#7E4CF6", "#5371FF", "#33C7F1"),
+        Make(BorderBeamPalette.Spectrum, "#47D4ED", "#4E8AE1", "#9E72F4", "#E468B0", "#F48783", "#E9BC76"),
         Make(BorderBeamPalette.Aurora, "#5EF5BB", "#25D5D9", "#6C8CFF", "#BC72F7"),
         Make(BorderBeamPalette.Ocean, "#8DF4E8", "#31C6ED", "#3F88F7", "#5955CE"),
         Make(BorderBeamPalette.Sunset, "#FFCF81", "#FF925E", "#F5658D", "#AB6CEB"),

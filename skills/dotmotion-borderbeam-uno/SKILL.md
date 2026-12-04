@@ -109,7 +109,9 @@ These are version 1.0.0 defaults. Lengths use logical units; durations use secon
 | PressFeedbackEnabled | true | Brighten supported pressed buttons. |
 | IsEditing | false | App-managed editing/open state. |
 
-Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite. Marketing/demo colors are custom Colors, not a change to Spectrum.
+Preset names: Spectrum, Aurora, Ocean, Sunset, Ember, Rose, Meadow, Pastel, Moonlight, Graphite (10 presets).
+
+Published **1.0.0** Spectrum uses the original stops `#E8391D`, `#FF4E73`, `#CA41D5`, `#7E4CF6`, `#5371FF`, `#33C7F1`. The source update for **1.0.1** aligns Spectrum to the approved DotMotion identity: `#47D4ED`, `#4E8AE1`, `#9E72F4`, `#E468B0`, `#F48783`, `#E9BC76`. These were previously called Unlock Spectrum in demos; there is no eleventh enum entry. Verify 1.0.1 is published before recommending installation; the public baseline above remains 1.0.0 until then. For identity colors on 1.0.0, use the explicit Colors example below; on 1.0.1 with this definition, use Palette=Spectrum with Colors empty.
 
 ## Custom colors
 
@@ -128,11 +130,11 @@ DotMotion.Effects.BorderBeam.SetColors(BeamTarget,
     });
 ```
 
-This is the custom Unlock Spectrum demo gradient. One or more colors are allowed; these six stops are an example. Bind Colors to a compatible observable collection if appropriate. Clearing it or calling `SetColors(BeamTarget, null)` restores Palette. Do not emit ellipses in generated color code.
+These are the approved identity stops, configured explicitly for the 1.0.0 baseline. They also define the updated Spectrum in 1.0.1. One or more custom colors are allowed; these six stops are an example. Bind Colors to a compatible observable collection if appropriate. Clearing it or calling `SetColors(BeamTarget, null)` restores Palette. Do not emit ellipses in generated color code.
 
 ## Appearance and app-owned state
 
-Keep defaults unless the user asks for changes. Use `Colors` for an arbitrary nonempty collection of `Windows.UI.Color`; it overrides `Palette`. An empty/null collection restores the preset. Update collections on the UI thread. Do not assume the demo's Unlock Spectrum colors are the built-in Spectrum palette.
+Keep defaults unless the user asks for changes. Use `Colors` for an arbitrary nonempty collection of `Windows.UI.Color`; it overrides `Palette`. An empty/null collection restores the preset. Update collections on the UI thread. Use the version-specific Spectrum definition above rather than assuming 1.0.0 and 1.0.1 have the same stops.
 
 Use `IsActive` for app-owned visibility/loading and `IsAnimating` for paused motion. The package follows system reduced-motion settings and app lifecycle. Focus feedback can show the effect even when `IsActive` is false. Use `FocusFeedbackEnabled=false` only if the requested behavior requires disabling that feedback.
 

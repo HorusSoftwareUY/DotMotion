@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>HorusStudio.DotMotion.BorderBeam.Uno</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Horus Studio</Authors>
     <Description>Add an animated gradient border and optional glow to Uno Platform controls on iOS and Android with the Skia renderer.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -13,7 +13,7 @@
     <RepositoryUrl>https://github.com/HorusSoftwareUY/DotMotion</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>dotmotion;uno;animation;borderbeam;gradient;glow;ios;android;horus</PackageTags>
-    <PackageReleaseNotes>First stable release. BorderBeam attached properties for supported Uno Platform controls using the Skia renderer on iOS and Android. Includes custom gradients, independent line/inner/outer glow, motion and interaction feedback.</PackageReleaseNotes>
+    <PackageReleaseNotes>Spectrum now uses the six approved DotMotion identity colors. Includes the BorderBeam package icon. Other presets, custom Colors precedence, dependencies and rendering behavior are unchanged. Mobile scope: iOS and Android.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>borderbeam-icon.png</PackageIcon>
     <DotMotionSharedSource Condition="'$(DotMotionSharedSource)' == ''">../DotMotion.BorderBeam.Maui</DotMotionSharedSource>
