@@ -1,10 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Uno.Sdk/7.0.22">
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>HorusStudio.DotMotion.BorderBeam.Uno</PackageId>
-    <Version>1.0.1</Version>
+    <Version>2.0.0</Version>
+    <UnoFeatures>Skia</UnoFeatures>
+    <IsPackable>true</IsPackable>
     <Authors>Horus Studio</Authors>
     <Description>Add an animated gradient border and optional glow to Uno Platform controls on iOS and Android with the Skia renderer.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -13,21 +15,16 @@
     <RepositoryUrl>https://github.com/HorusSoftwareUY/DotMotion</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>dotmotion;uno;animation;borderbeam;gradient;glow;ios;android;horus</PackageTags>
-    <PackageReleaseNotes>Spectrum now uses the six approved DotMotion identity colors. Includes the BorderBeam package icon. Other presets, custom Colors precedence, dependencies and rendering behavior are unchanged. Mobile scope: iOS and Android.</PackageReleaseNotes>
+    <PackageReleaseNotes>Uno 7 support with SkiaSharp 4. Migrates lifecycle notifications to CoreApplication. Requires Uno 7; Uno 6.7 apps should keep BorderBeam Uno 1.0.x. MAUI packages are unchanged.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>borderbeam-icon.png</PackageIcon>
     <DotMotionSharedSource Condition="'$(DotMotionSharedSource)' == ''">../DotMotion.BorderBeam.Maui</DotMotionSharedSource>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Uno.WinUI" Version="6.7.359" />
-    <PackageReference Include="Uno.WinUI.Graphics2DSK" Version="6.7.359" />
-    <PackageReference Include="SkiaSharp" Version="3.119.2" />
-    <!-- Compile against the same Skia UI types as the consuming app. -->
-    <PackageReference Include="Uno.WinUI.Runtime.Skia.Android" Version="6.7.359"
-                      IncludeAssets="build" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0-android'" />
-    <PackageReference Include="Uno.WinUI.Runtime.Skia.AppleUIKit" Version="6.7.359"
-                      IncludeAssets="build" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0-ios'" />
+    <PackageReference Include="Uno.WinUI" Version="7.0.65" />
+    <PackageReference Include="Uno.WinUI.Graphics2DSK" Version="7.0.65" />
+    <PackageReference Include="SkiaSharp" Version="4.156.0" />
     <None Include="README.md" Pack="true" PackagePath="/" />
     <None Include="../../assets/borderbeam-icon.png" Pack="true" PackagePath="/" />
   </ItemGroup>

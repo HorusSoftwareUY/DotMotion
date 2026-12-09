@@ -1,11 +1,13 @@
 # DotMotion BorderBeam for Uno
 
-Add an animated gradient around existing Uno Platform controls on iOS and Android using the Skia renderer. Tested with .NET 10 and Uno.Sdk 6.7.45.
+Add an animated gradient around existing Uno Platform controls on iOS and Android using the Skia renderer. Version 2.0.0 targets .NET 10, Uno.Sdk 7.0.22, Uno.WinUI 7.0.65 and SkiaSharp 4.156.0.
 
-Add this package reference to your Uno app. The app uses its existing Skia renderer.
+**Compatibility:** BorderBeam Uno 2.0.x is for Uno 7 only. Public BorderBeam Uno 1.0.x targets Uno 6.7 and must not be installed into an Uno 7 app. Upgrading to Uno 7 requires the app migration described in the [Uno migration guide](https://platform.uno/docs/articles/migrating-to-uno-7.html); this library does not migrate the app or install a second renderer.
+
+Add the following package reference to your Uno 7 app after verifying that this version is published on NuGet.org. The app uses its existing Skia renderer.
 
 ```xml
-<PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[1.0.1]" />
+<PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[2.0.0]" />
 ```
 
 Declare `xmlns:dotmotion="using:DotMotion.Effects"` on your XAML page and apply the effect to an existing control that is inside a `Grid` in the same scrolling region.
@@ -66,4 +68,4 @@ Set `BorderBeam.CornerRadius="-1"` to use the radius inferred from the control. 
 
 Licensed under MIT.
 
-Spectrum uses the six approved DotMotion identity colors in this 1.0.1 release. Leave Colors empty to use the preset; custom Colors still take precedence.
+Spectrum retains the six approved DotMotion identity colors from the 1.0.1 release. Leave Colors empty to use the preset; custom Colors still take precedence.

@@ -122,6 +122,50 @@ class ReleasePackageChecks(PackageFixtures, unittest.TestCase):
             self.prepare(maui='1.0.0\nanything')
 
 
+class UnoOnlyReleaseChecks(PackageFixtures, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        for path in self.folder.glob('*.nupkg'):
+            path.unlink()
+        self.package(release.UNO_ID, '2.0.0')
+
+    def test_uno_scope_has_one_stable_package_and_distinct_tag(self):
+        manifest = release.prepare(self.folder, '1.0.1', '2.0.0', 'uno')
+        self.assertEqual([p['id'] for p in manifest['packages']], [release.UNO_ID])
+        self.assertEqual(manifest['tag'], 'borderbeam-uno-2.0.0')
+        self.assertFalse(manifest['prerelease'])
+        self.assertEqual(manifest['scope'], 'uno')
+
+    def test_uno_scope_rejects_unexpected_maui_payload(self):
+        self.package(release.MAUI_IDS[0], '1.0.1')
+        with self.assertRaises(ValueError):
+            release.prepare(self.folder, '1.0.1', '2.0.0', 'uno')
+
+    def test_unknown_scope_fails_closed(self):
+        with self.assertRaises(ValueError):
+            release.prepare(self.folder, '1.0.1', '2.0.0', 'other')
+
+    def test_uno_publication_never_fetches_or_pushes_maui(self):
+        manifest = release.prepare(self.folder, '1.0.1', '2.0.0', 'uno')
+        (self.folder / 'release-manifest.json').write_text(json.dumps(manifest))
+        package = manifest['packages'][0]
+        data = (self.folder / package['file']).read_bytes()
+        fetched, sent = [], []
+        def fetch(p):
+            fetched.append(p['id'])
+            return data if sent else None
+        publisher.publish(self.folder, fetch=fetch, send=lambda p: sent.append(p.name))
+        self.assertEqual(set(fetched), {release.UNO_ID})
+        self.assertEqual(sent, [package['file']])
+
+    def test_changed_scope_manifest_fails_before_network(self):
+        manifest = release.prepare(self.folder, '1.0.1', '2.0.0', 'uno')
+        manifest['scope'] = 'all'
+        (self.folder / 'release-manifest.json').write_text(json.dumps(manifest))
+        with self.assertRaises(ValueError):
+            publisher.publish(self.folder, fetch=lambda p: self.fail('Must validate before network'))
+
+
 class PublishOutcomeChecks(PackageFixtures, unittest.TestCase):
     # Reuse the real five-package fixtures and manifest validator.
     def setUp(self):
