@@ -93,7 +93,7 @@ If you install the effect on a button or entry, keep its existing command or tex
 
 ## Uno Platform
 
-Start with a .NET 10 Uno app targeting iOS or Android and using the Skia renderer. The preceding preview was tested with `Uno.Sdk` 6.7.45, Uno.WinUI 6.7.359, and SkiaSharp 3.119.2.
+This branch prepares BorderBeam Uno 2.0.0 for .NET 10 iOS/Android, using `Uno.Sdk` 7.0.22, Uno.WinUI 7.0.65 and SkiaSharp 4.156.0. Public Uno package 1.0.x remains for Uno 6.7 and is not compatible with Uno 7 at runtime. Verify that 2.0.0 is published on NuGet.org before installing it; preparing or merging this branch does not publish it. MAUI packages are unchanged.
 
 ### 1. Add the package
 
@@ -101,7 +101,7 @@ Add the reference to your Uno app project. If your project uses central package 
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[1.0.0]" />
+    <PackageReference Include="HorusStudio.DotMotion.BorderBeam.Uno" Version="[2.0.0]" />
 </ItemGroup>
 ```
 

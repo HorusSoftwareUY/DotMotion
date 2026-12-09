@@ -6,12 +6,13 @@ By Horus Studio.
 
 | App | BorderBeam package | Rendering |
 | --- | --- | --- |
-| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `1.0.0` | Choose the SkiaSharp or DrawnUI connector. |
-| Uno Platform for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `1.0.0` | Uses the Uno Skia renderer. |
+| .NET MAUI for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Maui` `1.0.1` | Choose the SkiaSharp or DrawnUI connector. |
+| Uno 6.7 for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `1.0.1` | Uses the Uno Skia renderer. |
+| Uno 7 for iOS and Android | `HorusStudio.DotMotion.BorderBeam.Uno` `2.0.0` (prepared; verify publication) | Requires Uno 7 and SkiaSharp 4. |
 
 [Quickstart](QUICKSTART.md) · [Validation history](docs/validation.md)
 
-Public installation examples use the published 1.0.0 baseline. Source now prepares 1.0.1 with the package icon and the approved DotMotion identity as Spectrum; this update does not publish packages. See [the 1.0.1 release checklist](docs/release-1.0.1.md).
+MAUI and Uno 6.7 use the published 1.0.1 line. This branch prepares Uno 2.0.0 for Uno 7; merging does not publish packages. Do not install Uno 1.0.x into an Uno 7 app: it can compile but fail at startup. MAUI package versions are unchanged. See [Uno 7 compatibility](docs/uno7-compatibility.md) and [Release/AOT validation](docs/uno7-regression-release.md).
 
 ## First effect
 

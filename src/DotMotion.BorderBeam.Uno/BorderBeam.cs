@@ -1,3 +1,4 @@
+using Windows.ApplicationModel.Core;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
@@ -96,7 +97,7 @@ public static partial class BorderBeam
         Canvas? _overlay;
         BeamCanvas? _beam;
         DispatcherQueueTimer? _timer;
-        Application? _app;
+        bool _lifecycleAttached;
         IDisposable? _motionObserver;
         bool _background, _active, _focused, _reducedMotion;
         long? _pressToken;
@@ -140,9 +141,9 @@ public static partial class BorderBeam
             _timer = _target.DispatcherQueue.CreateTimer();
             _timer.Interval = TimeSpan.FromSeconds(1d / 60);
             _timer.Tick += Tick;
-            _app = Application.Current;
-            _app.EnteredBackground += EnteredBackground;
-            _app.LeavingBackground += LeavingBackground;
+            CoreApplication.EnteredBackground += EnteredBackground;
+            CoreApplication.LeavingBackground += LeavingBackground;
+            _lifecycleAttached = true;
             _motionObserver = SystemMotionObserver.Start(RefreshMotionPreference, ResumeMotion);
             host.Children.Add(overlay);
             _target.LayoutUpdated += LayoutUpdated;
@@ -362,14 +363,14 @@ public static partial class BorderBeam
             UpdateTimer();
         }
 
-        void EnteredBackground(object sender, EnteredBackgroundEventArgs args)
+        void EnteredBackground(object? sender, EnteredBackgroundEventArgs args)
         {
             _background = true;
             _beam?.Timeline.FinishFade();
             UpdateTimer();
         }
 
-        void LeavingBackground(object sender, LeavingBackgroundEventArgs args) => ResumeMotion();
+        void LeavingBackground(object? sender, LeavingBackgroundEventArgs args) => ResumeMotion();
 
         void ResumeMotion()
         {
@@ -413,17 +414,17 @@ public static partial class BorderBeam
                 timer.Stop();
                 timer.Tick -= Tick;
             }
-            if (_app is { } app)
+            if (_lifecycleAttached)
             {
-                app.EnteredBackground -= EnteredBackground;
-                app.LeavingBackground -= LeavingBackground;
+                CoreApplication.EnteredBackground -= EnteredBackground;
+                CoreApplication.LeavingBackground -= LeavingBackground;
+                _lifecycleAttached = false;
             }
             _motionObserver?.Dispose();
             _motionObserver = null;
             if (_host is { } host && _overlay is { } overlay) host.Children.Remove(overlay);
             _beam?.Release();
             _timer = null;
-            _app = null;
             _beam = null;
             _overlay = null;
             _host = null;

@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish the five packages to NuGet.org (main only). Leave unchecked to build and pack only."
+        description: "Publish the selected packages to NuGet.org (main only). Leave unchecked to build and pack only."
         type: boolean
         default: false
+      scope:
+        description: "Package set to publish; Uno 7 releases do not republish MAUI."
+        type: choice
+        options: [uno, all]
+        default: uno
 
 permissions:
   contents: read
@@ -47,13 +52,28 @@ jobs:
           for project in DotMotionChecks DrawnUIHandlerChecks OverlayLayoutChecks PainterChecks; do
             dotnet run --project "tests/$project" --configuration Release
           done
-      - name: Pack MAUI and Uno
+      - name: Select package scope
+        id: scope
+        env:
+          PACKAGE_SCOPE: ${{ github.event_name == 'workflow_dispatch' && inputs.scope || vars.PUBLISH_SCOPE || 'uno' }}
         run: |
-          python3 tools/build_dotmotion_private.py --package-only
+          case "$PACKAGE_SCOPE" in
+            uno|all) echo "value=$PACKAGE_SCOPE" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Invalid package scope" >&2; exit 1 ;;
+          esac
+      - name: Pack selected packages
+        env:
+          PACKAGE_SCOPE: ${{ steps.scope.outputs.value }}
+        run: |
+          if [ "$PACKAGE_SCOPE" = "all" ]; then
+            python3 tools/build_dotmotion_private.py --package-only
+          fi
           dotnet pack src/DotMotion.BorderBeam.Uno -c Release -o artifacts/packages
       - name: Validate release packages
         id: release
-        run: python3 tools/prepare_nuget_release.py --github-output "$GITHUB_OUTPUT"
+        env:
+          PACKAGE_SCOPE: ${{ steps.scope.outputs.value }}
+        run: python3 tools/prepare_nuget_release.py --scope "$PACKAGE_SCOPE" --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: borderbeam-preview-nugets

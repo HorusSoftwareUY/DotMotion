@@ -61,13 +61,13 @@ def push(path):
 def publish(folder, *, fetch=download, send=push, sleep=time.sleep,
             clock=time.monotonic, timeout=900):
     manifest = json.loads((folder / 'release-manifest.json').read_text())
-    checked = prepare(folder, manifest['maui_version'], manifest['uno_version'])
+    checked = prepare(folder, manifest['maui_version'], manifest['uno_version'], manifest.get('scope', 'all'))
     if manifest != checked:
         raise ValueError('Release manifest does not match the checked package files.')
     packages = checked['packages']
     local = {p['id']: (folder / p['file']).read_bytes() for p in packages}
     missing = []
-    # Check all five before uploading anything. Only a downloadable, matching
+    # Check the entire selected package set before uploading anything. Only a downloadable, matching
     # package is a proven duplicate; permission/network errors fail closed.
     for package in packages:
         remote = fetch(package)
